@@ -58,7 +58,53 @@
                 <x-dashboard.button type="submit" variant="secondary" size="sm">Rotate keys</x-dashboard.button>
             </form>
         @endif
+        <x-dashboard.button type="button" variant="secondary" size="sm" x-data @click="$dispatch('open-modal', 'transfer-tool')">Change ownership</x-dashboard.button>
     </x-slot:actions>
+
+    <x-dashboard.modal
+        name="transfer-tool"
+        title="Change ownership"
+        confirm-label="Change ownership"
+        variant="warning"
+        max-width="lg"
+        :form-action="route('admin.users.tools.transfer', [$user, $tool])"
+        method="POST"
+    >
+        <p>Move <strong class="text-text-primary">{{ $tool->resolvedDisplayName() }}</strong> from <strong class="text-text-primary">{{ $user->name }}</strong> ({{ $user->email }}) to another customer.</p>
+        <ul class="mt-3 list-disc space-y-1 pl-5">
+            <li>Moves to the new owner: the website, its admin login, live chat details, expiry, the connected domain and the purchased domain bought with it.</li>
+            <li>The site's integration with 7th Trade Hub (Integration ID, Client ID, secrets, webhook URL) stays exactly the same. Nothing needs to be changed on the site.</li>
+            <li>The original order and payment record stays with {{ $user->name }}.</li>
+            <li>The site's admin password is unchanged. If the previous owner knew it, change it on the site, then update it here with Reconfigure.</li>
+        </ul>
+        <x-slot:form>
+            <x-dashboard.input
+                name="new_owner_email"
+                type="email"
+                label="New owner email"
+                :value="old('new_owner_email')"
+                placeholder="customer@example.com"
+                required
+            />
+            @error('new_owner_email')
+                <p class="text-xs text-danger">{{ $message }}</p>
+            @enderror
+            <div>
+                <label for="transfer_note" class="mb-1 block text-xs text-text-muted">Internal note (optional)</label>
+                <textarea id="transfer_note" name="note" rows="2" maxlength="500" class="w-full rounded-lg border border-border-default bg-elevated px-3 py-2 text-sm" placeholder="Why ownership is changing…">{{ old('note') }}</textarea>
+            </div>
+            <label class="flex items-start gap-2 text-sm text-text-primary">
+                <input type="checkbox" name="confirm" value="1" class="mt-1 accent-primary" @checked(old('confirm')) required>
+                <span>I confirm this product should belong to the new owner.</span>
+            </label>
+            @error('confirm')
+                <p class="text-xs text-danger">{{ $message }}</p>
+            @enderror
+        </x-slot:form>
+    </x-dashboard.modal>
+    @if ($errors->hasAny(['new_owner_email', 'confirm']))
+        <div x-data x-init="$nextTick(() => $dispatch('open-modal', 'transfer-tool'))"></div>
+    @endif
 
     @if (session('status'))
         <x-dashboard.alert type="success" class="mb-4">{{ session('status') }}</x-dashboard.alert>
@@ -83,6 +129,26 @@
         @endif
         <span class="font-mono text-xs text-text-muted">{{ $tool->public_id }}</span>
     </div>
+
+    @if (($ownershipHistory ?? collect())->isNotEmpty())
+        <x-dashboard.card class="mb-6 space-y-2">
+            <h3 class="text-sm font-semibold text-text-primary">Ownership history</h3>
+            <ul class="space-y-1 text-sm text-text-secondary">
+                @foreach ($ownershipHistory as $row)
+                    <li>
+                        {{ $row['at']?->format('j M Y H:i') }}:
+                        {{ $row['from']?->email ?? 'Unknown user' }} → <span class="font-medium text-text-primary">{{ $row['to']?->email ?? 'Unknown user' }}</span>
+                        @if ($row['admin'])
+                            <span class="text-text-muted">by {{ $row['admin']->name }}</span>
+                        @endif
+                        @if (filled($row['note']))
+                            <span class="block text-xs text-text-muted">{{ $row['note'] }}</span>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </x-dashboard.card>
+    @endif
 
     @if ($tool->domainConnection)
         @php $dc = $tool->domainConnection; @endphp
@@ -131,7 +197,7 @@
                 </div>
             </dl>
             <x-dashboard.button
-                :href="route('admin.users.domains.registrations.show', [$user, $reg])"
+                :href="route('admin.users.domains.registrations.show', [$reg->ownerId() ?? $user->id, $reg])"
                 size="sm"
                 variant="secondary"
             >

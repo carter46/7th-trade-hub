@@ -158,7 +158,7 @@ class MyDomainsController extends Controller
         $registration->loadMissing('order');
         abort_unless(
             $registration->order
-            && (int) $registration->order->user_id === (int) $request->user()->id,
+            && $registration->ownerId() === (int) $request->user()->id,
             404
         );
     }

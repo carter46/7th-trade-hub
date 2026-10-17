@@ -338,6 +338,7 @@ Route::middleware(['auth', 'verified', 'role:admin|demo_finance|demo_compliance|
         Route::post('/users/{user}/tools/{tool}/expiry', [UserManagementController::class, 'adjustToolExpiry'])->name('.users.tools.expiry');
         Route::post('/users/{user}/tools/{tool}/shutdown', [UserManagementController::class, 'shutdownTool'])->name('.users.tools.shutdown');
         Route::post('/users/{user}/tools/{tool}/enable', [UserManagementController::class, 'enableTool'])->name('.users.tools.enable');
+        Route::post('/users/{user}/tools/{tool}/transfer', [UserManagementController::class, 'transferTool'])->name('.users.tools.transfer');
         Route::get('/users/{user}/domains/registrations/{registration}', [\App\Http\Controllers\Admin\UserDomainAdminController::class, 'showRegistration'])->name('.users.domains.registrations.show');
         Route::post('/users/{user}/domains/registrations/{registration}/approve', [\App\Http\Controllers\Admin\UserDomainAdminController::class, 'approveRegistration'])->name('.users.domains.registrations.approve');
         Route::post('/users/{user}/domains/registrations/{registration}/reject', [\App\Http\Controllers\Admin\UserDomainAdminController::class, 'rejectRegistration'])->name('.users.domains.registrations.reject');

@@ -199,7 +199,7 @@
                     @endif
                     @if ($order->user)
                         <x-dashboard.button
-                            :href="route('admin.users.domains.registrations.show', [$order->user, $registration])"
+                            :href="route('admin.users.domains.registrations.show', [$registration->ownerId() ?? $order->user->id, $registration])"
                             size="sm"
                             variant="primary"
                         >

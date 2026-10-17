@@ -257,10 +257,32 @@ class UserManagementController extends Controller
                 ->get()
             : collect();
 
+        $transferLogs = AuditLog::query()
+            ->where('action', \App\Services\SiteIntegrations\UserToolTransferService::AUDIT_ACTION)
+            ->where('model_type', \App\Models\UserTool::class)
+            ->where('model_id', $tool->id)
+            ->orderByDesc('id')
+            ->limit(20)
+            ->get();
+        $transferUserIds = $transferLogs
+            ->flatMap(fn (AuditLog $log) => [$log->old_values['user_id'] ?? null, $log->new_values['user_id'] ?? null, $log->admin_id])
+            ->filter()
+            ->unique()
+            ->all();
+        $transferUsers = User::query()->whereIn('id', $transferUserIds)->get(['id', 'name', 'email'])->keyBy('id');
+        $ownershipHistory = $transferLogs->map(fn (AuditLog $log) => [
+            'from' => $transferUsers->get($log->old_values['user_id'] ?? 0),
+            'to' => $transferUsers->get($log->new_values['user_id'] ?? 0),
+            'admin' => $transferUsers->get($log->admin_id ?? 0),
+            'note' => $log->new_values['note'] ?? null,
+            'at' => $log->created_at,
+        ]);
+
         return view('dashboard.admin.users.tools.show', [
             'user' => $user,
             'tool' => $tool,
             'logs' => $logs,
+            'ownershipHistory' => $ownershipHistory,
             'freshCredentials' => session('fresh_tool_credentials'),
             'siblingDomainRegistration' => $siblingRegistration,
 
@@ -646,6 +668,45 @@ class UserManagementController extends Controller
         return redirect()
             ->route('admin.users.tools.show', [$user, $tool])
             ->with('status', 'Subscription expiry updated.');
+    }
+
+    public function transferTool(Request $request, User $user, \App\Models\UserTool $tool): RedirectResponse
+    {
+        $this->ensureMember($user);
+        abort_unless((int) $tool->user_id === (int) $user->id, 404);
+
+        $validated = $request->validate([
+            'new_owner_email' => ['required', 'string', 'email', 'max:255'],
+            'note' => ['nullable', 'string', 'max:500'],
+            'confirm' => ['accepted'],
+        ], [
+            'confirm.accepted' => 'Tick the confirmation box to change ownership.',
+        ]);
+
+        $newOwner = User::query()
+            ->whereRaw('LOWER(email) = ?', [strtolower(trim($validated['new_owner_email']))])
+            ->first();
+
+        if (! $newOwner) {
+            return back()->withInput()->withErrors(['new_owner_email' => 'No user found with that email.']);
+        }
+
+        try {
+            $tool = app(\App\Services\SiteIntegrations\UserToolTransferService::class)->transfer(
+                $tool,
+                $newOwner,
+                $request->user(),
+                $validated['note'] ?? null,
+                $request->ip(),
+            );
+        } catch (\InvalidArgumentException $e) {
+            return back()->withInput()->withErrors(['new_owner_email' => $e->getMessage()]);
+        }
+
+        return redirect()
+            ->route('admin.users.tools.show', [$newOwner, $tool])
+            ->with('status', 'Ownership changed from '.$user->email.' to '.$newOwner->email
+                .'. The site integration (Integration ID, Client ID, secrets, webhook URL) is unchanged, so nothing needs to change on the site.');
     }
 
     public function shutdownTool(Request $request, User $user, \App\Models\UserTool $tool): RedirectResponse

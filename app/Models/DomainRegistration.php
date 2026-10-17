@@ -26,6 +26,7 @@ class DomainRegistration extends Model
     protected $fillable = [
         'order_id',
         'order_item_id',
+        'owner_user_id',
         'domain_quote_id',
         'fqdn',
         'provider_key',
@@ -66,6 +67,27 @@ class DomainRegistration extends Model
     public function orderItem(): BelongsTo
     {
         return $this->belongsTo(OrderItem::class);
+    }
+
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_user_id');
+    }
+
+    /**
+     * Current owner: the admin-transferred owner when set, otherwise the order's buyer.
+     */
+    public function ownerId(): ?int
+    {
+        if ($this->owner_user_id !== null) {
+            return (int) $this->owner_user_id;
+        }
+
+        $buyerId = $this->relationLoaded('order')
+            ? $this->order?->user_id
+            : Order::query()->whereKey($this->order_id)->value('user_id');
+
+        return $buyerId !== null ? (int) $buyerId : null;
     }
 
     public function domainQuote(): BelongsTo
@@ -187,6 +209,29 @@ class DomainRegistration extends Model
      */
     public function scopeForUser($query, int $userId): void
     {
-        $query->whereHas('order', fn ($order) => $order->where('user_id', $userId));
+        $query->where(function ($inner) use ($userId) {
+            $inner->where('owner_user_id', $userId)
+                ->orWhere(function ($fallback) use ($userId) {
+                    $fallback->whereNull('owner_user_id')
+                        ->whereHas('order', fn ($order) => $order->where('user_id', $userId));
+                });
+        });
+    }
+
+    /**
+     * Registrations whose current owner is not $userId.
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder<self>  $query
+     */
+    public function scopeNotOwnedBy($query, int $userId): void
+    {
+        $query->where(function ($inner) use ($userId) {
+            $inner->where(function ($owned) use ($userId) {
+                $owned->whereNotNull('owner_user_id')->where('owner_user_id', '!=', $userId);
+            })->orWhere(function ($fallback) use ($userId) {
+                $fallback->whereNull('owner_user_id')
+                    ->whereHas('order', fn ($order) => $order->where('user_id', '!=', $userId));
+            });
+        });
     }
 }

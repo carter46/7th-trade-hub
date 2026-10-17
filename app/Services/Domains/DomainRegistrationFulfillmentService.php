@@ -1070,6 +1070,13 @@ class DomainRegistrationFulfillmentService
 
     private function resolveOrderUser(DomainRegistration $registration): ?User
     {
+        if ($registration->owner_user_id !== null) {
+            $owner = User::query()->find($registration->owner_user_id);
+            if ($owner) {
+                return $owner;
+            }
+        }
+
         $registration->loadMissing('order.user');
 
         if ($registration->order?->user instanceof User) {
@@ -1090,7 +1097,7 @@ class DomainRegistrationFulfillmentService
 
     private function domainAdminManageUrl(DomainRegistration $registration): ?string
     {
-        $user = $registration->order?->user;
+        $user = $this->resolveOrderUser($registration);
         if ($user && Route::has('admin.users.domains.registrations.show')) {
             return route('admin.users.domains.registrations.show', [$user, $registration]);
         }
@@ -1103,7 +1110,7 @@ class DomainRegistrationFulfillmentService
 
     private function notifyAdminsPendingManual(DomainRegistration $registration): void
     {
-        $user = $registration->order?->user;
+        $user = $this->resolveOrderUser($registration);
 
         $this->notifications->notifyAdmins(
             new NotificationMessage(
@@ -1129,7 +1136,7 @@ class DomainRegistrationFulfillmentService
 
     private function notifyAdminsReplacementRequested(DomainRegistration $registration): void
     {
-        $user = $registration->order?->user;
+        $user = $this->resolveOrderUser($registration);
         $requestedAt = (string) (($registration->provider_meta ?? [])['replacement_requested_at'] ?? now()->toIso8601String());
 
         $this->notifications->notifyAdmins(

@@ -131,8 +131,7 @@ class UserDomainAdminController extends Controller
 
         $status = 'Rejected '.$updated->fqdn.'. The customer can submit a free replacement.';
         if ($updated->getAttribute('_reject_mail_sent')) {
-            $customerEmail = $updated->order?->user?->email
-                ?? $user->email
+            $customerEmail = $user->email
                 ?? 'the customer';
             $status .= ' Rejection email sent to '.$customerEmail.'.';
         } else {
@@ -295,6 +294,6 @@ class UserDomainAdminController extends Controller
     private function assertRegistrationBelongsToUser(User $user, DomainRegistration $registration): void
     {
         $registration->loadMissing('order');
-        abort_unless((int) $registration->order?->user_id === (int) $user->id, 404);
+        abort_unless($registration->ownerId() === (int) $user->id, 404);
     }
 }

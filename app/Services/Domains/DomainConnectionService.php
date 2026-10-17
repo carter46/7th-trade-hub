@@ -104,7 +104,8 @@ class DomainConnectionService
         return DomainRegistration::query()
             ->where('fqdn', $fqdn)
             ->where('status', DomainRegistration::STATUS_REGISTERED)
-            ->whereHas('order', fn ($q) => $q->where('user_id', '!=', $userId)->where('status', 'paid'))
+            ->whereHas('order', fn ($q) => $q->where('status', 'paid'))
+            ->notOwnedBy($userId)
             ->exists();
     }
 
