@@ -283,6 +283,13 @@ class UserManagementController extends Controller
             'tool' => $tool,
             'logs' => $logs,
             'ownershipHistory' => $ownershipHistory,
+            'transferCandidates' => User::role('user')
+                ->notAnonymized()
+                ->whereKeyNot($user->id)
+                ->whereDoesntHave('roles', fn ($q) => $q->where('name', 'admin'))
+                ->orderBy('name')
+                ->limit(2000)
+                ->get(['id', 'name', 'email']),
             'freshCredentials' => session('fresh_tool_credentials'),
             'siblingDomainRegistration' => $siblingRegistration,
 

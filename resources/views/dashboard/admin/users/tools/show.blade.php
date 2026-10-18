@@ -78,17 +78,28 @@
             <li>The site's admin password is unchanged. If the previous owner knew it, change it on the site, then update it here with Reconfigure.</li>
         </ul>
         <x-slot:form>
-            <x-dashboard.input
-                name="new_owner_email"
-                type="email"
-                label="New owner email"
-                :value="old('new_owner_email')"
-                placeholder="customer@example.com"
-                required
-            />
-            @error('new_owner_email')
-                <p class="text-xs text-danger">{{ $message }}</p>
-            @enderror
+            <div>
+                <label for="transfer_new_owner_email" class="mb-1 block text-xs text-text-muted">New owner (type a name or email, then pick from the list)</label>
+                <input
+                    id="transfer_new_owner_email"
+                    name="new_owner_email"
+                    type="email"
+                    list="transfer-owner-options"
+                    value="{{ old('new_owner_email') }}"
+                    placeholder="customer@example.com"
+                    autocomplete="off"
+                    required
+                    class="w-full rounded-lg border border-border-default bg-elevated px-3 py-2 text-sm text-text-primary"
+                >
+                <datalist id="transfer-owner-options">
+                    @foreach ($transferCandidates ?? [] as $candidate)
+                        <option value="{{ $candidate->email }}">{{ $candidate->name }}</option>
+                    @endforeach
+                </datalist>
+                @error('new_owner_email')
+                    <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                @enderror
+            </div>
             <div>
                 <label for="transfer_note" class="mb-1 block text-xs text-text-muted">Internal note (optional)</label>
                 <textarea id="transfer_note" name="note" rows="2" maxlength="500" class="w-full rounded-lg border border-border-default bg-elevated px-3 py-2 text-sm" placeholder="Why ownership is changing…">{{ old('note') }}</textarea>

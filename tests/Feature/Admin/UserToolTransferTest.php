@@ -361,6 +361,24 @@ class UserToolTransferTest extends TestCase
             ->assertSee($newOwnerDomainUrl, false);
     }
 
+    public function test_tool_page_renders_working_transfer_form_with_customer_picker(): void
+    {
+        $product = $this->websiteProduct();
+        $old = $this->member('old@example.com');
+        $this->member('new@example.com');
+        $admin = $this->admin();
+        $owned = $this->ownedTool($old, $product, 'picker-site.com', 'connect');
+
+        $this->actingAs($admin)->get(route('admin.users.tools.show', [$old, $owned['tool']]))
+            ->assertOk()
+            ->assertSee('action="'.route('admin.users.tools.transfer', [$old, $owned['tool']]).'"', false)
+            ->assertSee('name="new_owner_email"', false)
+            ->assertSee('name="confirm"', false)
+            ->assertSee('<option value="new@example.com">', false)
+            ->assertDontSee('<option value="old@example.com">', false)
+            ->assertDontSee('<option value="'.$admin->email.'">', false);
+    }
+
     public function test_old_owner_launch_tokens_are_revoked(): void
     {
         $product = $this->websiteProduct();
