@@ -10,6 +10,7 @@ class Search
 {
     /**
      * Apply FULLTEXT when available (MySQL/MariaDB), otherwise LIKE fallback.
+     * Phone is always matched with LIKE (it is not in the FULLTEXT index).
      *
      * @param  list<string>  $columns
      */
@@ -21,27 +22,39 @@ class Search
         }
 
         $driver = DB::getDriverName();
+        $table = $query->getModel()->getTable();
         $supportsFullText = in_array($driver, ['mysql', 'mariadb'], true)
-            && Schema::hasTable($query->getModel()->getTable());
-
-        if ($supportsFullText) {
-            try {
-                return $query->whereFullText($columns, $term);
-            } catch (\Throwable) {
-                // Fall through to LIKE when index is missing.
-            }
-        }
+            && Schema::hasTable($table);
 
         $like = '%'.$term.'%';
+        $matchPhone = ! in_array('phone', $columns, true)
+            && Schema::hasColumn($table, 'phone');
 
-        return $query->where(function (Builder $inner) use ($columns, $like, $term) {
-            foreach ($columns as $i => $column) {
-                $method = $i === 0 ? 'where' : 'orWhere';
-                if ($column === 'username') {
-                    $inner->{$method}($column, 'like', $term.'%');
-                } else {
-                    $inner->{$method}($column, 'like', $like);
+        return $query->where(function (Builder $group) use ($columns, $like, $term, $supportsFullText, $matchPhone) {
+            $matchedFullText = false;
+
+            if ($supportsFullText) {
+                try {
+                    $group->whereFullText($columns, $term);
+                    $matchedFullText = true;
+                } catch (\Throwable) {
+                    // Fall through to LIKE when index is missing.
                 }
+            }
+
+            if (! $matchedFullText) {
+                foreach ($columns as $i => $column) {
+                    $method = $i === 0 ? 'where' : 'orWhere';
+                    if ($column === 'username') {
+                        $group->{$method}($column, 'like', $term.'%');
+                    } else {
+                        $group->{$method}($column, 'like', $like);
+                    }
+                }
+            }
+
+            if ($matchPhone) {
+                $group->orWhere('phone', 'like', $like);
             }
         });
     }

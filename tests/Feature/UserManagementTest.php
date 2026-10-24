@@ -127,4 +127,33 @@ class UserManagementTest extends TestCase
             ->assertSee($member->name)
             ->assertSee('Overview');
     }
+
+    public function test_users_index_can_search_by_phone_without_showing_phone_in_table(): void
+    {
+        $admin = User::factory()->admin()->create(['email_verified_at' => now()]);
+        $match = User::factory()->create([
+            'email_verified_at' => now(),
+            'name' => 'Phone Match User',
+            'email' => 'phone-match@example.com',
+            'username' => 'phone_match',
+            'phone' => '+234.8012345678',
+        ]);
+        $match->assignRole('user');
+        $other = User::factory()->create([
+            'email_verified_at' => now(),
+            'name' => 'Other Member',
+            'email' => 'other-member@example.com',
+            'username' => 'other_member',
+            'phone' => '+234.8099999999',
+        ]);
+        $other->assignRole('user');
+
+        $this->actingAs($admin)
+            ->get(route('admin.users', ['q' => '8012345678']))
+            ->assertOk()
+            ->assertSee('Phone Match User')
+            ->assertDontSee('Other Member')
+            ->assertDontSee('+234.8012345678')
+            ->assertSee('Name, email, username, phone...', false);
+    }
 }

@@ -30,7 +30,7 @@
         <form method="GET" action="{{ route('admin.users') }}" class="flex flex-wrap gap-3 items-end">
             <input type="hidden" name="status" value="{{ $status }}">
             <div class="min-w-[16rem] flex-1">
-                <x-dashboard.input name="q" label="Search" :value="$search ?? ''" placeholder="Name, email, username..." />
+                <x-dashboard.input name="q" label="Search" :value="$search ?? ''" placeholder="Name, email, username, phone..." />
             </div>
             <x-dashboard.button type="submit" variant="secondary">Search</x-dashboard.button>
         </form>
