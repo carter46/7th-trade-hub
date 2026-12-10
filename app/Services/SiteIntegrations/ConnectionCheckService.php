@@ -47,7 +47,7 @@ class ConnectionCheckService
             'direction' => 'hub_to_site',
             'ok' => $result['ok'],
             'http_status' => $result['http_status'],
-            'message' => $result['message'],
+            'message' => $this->truncateLogMessage($result['message']),
             'payload_summary' => $result['payload'],
         ]);
 
@@ -100,11 +100,21 @@ class ConnectionCheckService
             'direction' => 'hub_to_site',
             'ok' => $result['ok'],
             'http_status' => $result['http_status'],
-            'message' => $result['message'],
+            'message' => $this->truncateLogMessage($result['message']),
             'payload_summary' => $result['payload'],
         ]);
 
         return $result;
+    }
+
+    private function truncateLogMessage(?string $message): ?string
+    {
+        if ($message === null) {
+            return null;
+        }
+
+        // Column was created as VARCHAR(255); keep inserts safe even before a widen migration.
+        return Str::limit($message, 250, '…');
     }
 
     /**
