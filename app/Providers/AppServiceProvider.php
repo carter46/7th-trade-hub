@@ -175,12 +175,21 @@ class AppServiceProvider extends ServiceProvider
                 $googleIdentityConfig = [];
             }
 
+            $headerServiceIcons = [
+                'network-services' => 'monitoring',
+                'communication' => 'mail',
+                'social-media' => 'analytics',
+                'website-services' => 'monitor',
+                'business-documents' => 'listings',
+            ];
             $headerServices = [];
             try {
                 $headerServices = app(\App\Modules\Catalog\Services\CatalogBrowseService::class)
                     ->groupCards(app(\App\Modules\Catalog\Services\CatalogContentResolver::class))
                     ->map(fn (array $card) => [
                         'label' => $card['label'] ?? $card['slug'],
+                        'description' => $card['short_description'] ?? '',
+                        'icon' => $headerServiceIcons[$card['slug'] ?? ''] ?? 'grid',
                         'href' => $card['href'],
                     ])
                     ->all();
@@ -188,6 +197,8 @@ class AppServiceProvider extends ServiceProvider
                 $headerServices = collect(config('catalog.groups', []))
                     ->map(fn (array $group, string $slug) => [
                         'label' => $group['label'] ?? $slug,
+                        'description' => $group['short_description'] ?? '',
+                        'icon' => $headerServiceIcons[$slug] ?? 'grid',
                         'href' => route('services.segment', $slug),
                     ])
                     ->values()
