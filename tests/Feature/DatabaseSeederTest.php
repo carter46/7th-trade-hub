@@ -20,6 +20,10 @@ class DatabaseSeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertTrue(Role::where('name', 'admin')->exists());
-        $this->assertTrue(DB::table('service_categories')->where('slug', 'network-services')->exists());
+        $this->assertFalse(DB::table('service_categories')->where('slug', 'network-services')->exists());
+        $this->assertTrue(DB::table('service_categories')->where('slug', 'communication')->exists());
+        $this->assertTrue(DB::table('service_categories')->where('slug', 'website-services')->exists());
+        $this->assertTrue(DB::table('service_categories')->where('slug', 'social-media')->exists());
+        $this->assertTrue(DB::table('service_categories')->where('slug', 'business-documents')->exists());
     }
 }

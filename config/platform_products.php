@@ -11,6 +11,9 @@ return [
         'vps',
         'document_template',
         'receipt',
+        'vpn',
+        'proxy',
+        'smtp',
     ],
 
     'domain' => [
@@ -27,15 +30,9 @@ return [
         'celebrity-management-website',
         'pet-website',
     ],
-    'vpn' => [
-        'dedicated-ip-vpn',
-    ],
-    'proxy' => [
-        'isp-proxy-bundle',
-    ],
-    'smtp' => [
-        'dedicated-smtp-ip',
-    ],
+    'vpn' => [],
+    'proxy' => [],
+    'smtp' => [],
     'email' => [
         'business-email-starter',
     ],

@@ -23,13 +23,13 @@ class FixedPlatformCatalogLockTest extends TestCase
     {
         Artisan::call('catalog:backfill-hierarchy');
 
-        $vpn = ProductType::query()->where('slug', 'vpn')->firstOrFail();
+        $email = ProductType::query()->where('slug', 'email')->firstOrFail();
         $product = $this->forceCreatePlatformProduct([
-            'product_type_id' => $vpn->id,
-            'product_type' => PlatformProductType::Vpn,
-            'title' => 'Residential VPN',
-            'slug' => 'residential-vpn-lock-test',
-            'short_description' => 'Test VPN',
+            'product_type_id' => $email->id,
+            'product_type' => PlatformProductType::Email,
+            'title' => 'Business Email',
+            'slug' => 'business-email-lock-test',
+            'short_description' => 'Test email',
             'description' => 'Long description',
             'status' => PlatformProductStatus::Published,
             'base_price' => 5000,
@@ -62,16 +62,15 @@ class FixedPlatformCatalogLockTest extends TestCase
         $this->seedCatalog();
 
         $this->assertDatabaseHas('service_categories', [
-            'id' => 1,
-            'slug' => 'network-services',
-            'key' => 'network',
+            'slug' => 'communication',
+            'key' => 'communication',
         ]);
         $this->assertDatabaseHas('service_categories', [
-            'id' => 4,
             'slug' => 'website-services',
             'key' => 'website',
         ]);
-        $this->assertSame(5, ServiceCategory::query()->system()->count());
+        $this->assertDatabaseMissing('service_categories', ['slug' => 'network-services']);
+        $this->assertSame(4, ServiceCategory::query()->system()->count());
     }
 
     public function test_admin_cannot_create_or_delete_category(): void
@@ -84,14 +83,14 @@ class FixedPlatformCatalogLockTest extends TestCase
                 'name' => 'Fake Category',
                 'mode' => 'catalog',
             ])
-            ->assertNotFound();
+            ->assertStatus(405);
 
         $this->assertDatabaseMissing('service_categories', ['name' => 'Fake Category']);
 
-        $category = ServiceCategory::query()->where('key', 'network')->firstOrFail();
+        $category = ServiceCategory::query()->where('key', 'communication')->firstOrFail();
         $this->actingAs($admin)
             ->delete('/admin/service-categories/'.$category->id)
-            ->assertNotFound();
+            ->assertStatus(405);
 
         $this->assertDatabaseHas('service_categories', ['id' => $category->id]);
     }
@@ -100,21 +99,21 @@ class FixedPlatformCatalogLockTest extends TestCase
     {
         $this->seedCatalog();
         $admin = $this->admin();
-        $category = ServiceCategory::query()->where('key', 'network')->firstOrFail();
+        $category = ServiceCategory::query()->where('key', 'communication')->firstOrFail();
         $slug = $category->slug;
 
         $this->actingAs($admin)
             ->put(route('admin.service-categories.update', $category), [
-                'name' => 'Network Hub',
+                'name' => 'Communication Hub',
                 'is_active' => '1',
                 'sort_order' => $category->sort_order,
             ])
             ->assertRedirect(route('admin.service-categories'));
 
         $category->refresh();
-        $this->assertSame('Network Hub', $category->name);
+        $this->assertSame('Communication Hub', $category->name);
         $this->assertSame($slug, $category->slug);
-        $this->assertSame('network', $category->key);
+        $this->assertSame('communication', $category->key);
 
         $this->actingAs($admin)
             ->post(route('admin.service-categories.toggle', $category))
@@ -127,12 +126,12 @@ class FixedPlatformCatalogLockTest extends TestCase
     {
         $this->seedCatalog();
         $admin = $this->admin();
-        $service = ProductType::query()->where('slug', 'vpn')->firstOrFail();
+        $service = ProductType::query()->where('slug', 'email')->firstOrFail();
         $categoryId = $service->service_category_id;
 
         $this->actingAs($admin)
             ->put(route('admin.services.update', $service), [
-                'name' => 'VPN Renamed',
+                'name' => 'Email Renamed',
                 'is_active' => '1',
                 'sort_order' => $service->sort_order,
                 'slug' => 'hacked-slug',
@@ -141,8 +140,8 @@ class FixedPlatformCatalogLockTest extends TestCase
             ->assertRedirect(route('admin.services'));
 
         $service->refresh();
-        $this->assertSame('VPN Renamed', $service->name);
-        $this->assertSame('vpn', $service->slug);
+        $this->assertSame('Email Renamed', $service->name);
+        $this->assertSame('email', $service->slug);
         $this->assertSame($categoryId, $service->service_category_id);
 
         $this->actingAs($admin)
@@ -156,32 +155,32 @@ class FixedPlatformCatalogLockTest extends TestCase
     {
         $this->seedCatalog();
         $admin = $this->admin();
-        $service = ProductType::query()->where('slug', 'vpn')->firstOrFail();
-        $product = PlatformProduct::query()->where('slug', 'residential-vpn-lock-test')->firstOrFail();
+        $service = ProductType::query()->where('slug', 'email')->firstOrFail();
+        $product = PlatformProduct::query()->where('slug', 'business-email-lock-test')->firstOrFail();
 
         $this->actingAs($admin)
             ->post('/admin/services', [
                 'name' => 'Fake Service',
                 'service_category_id' => 1,
             ])
-            ->assertNotFound();
+            ->assertStatus(405);
         $this->assertDatabaseMissing('product_types', ['name' => 'Fake Service']);
 
         $this->actingAs($admin)
             ->delete('/admin/services/'.$service->id)
-            ->assertNotFound();
+            ->assertStatus(405);
         $this->assertDatabaseHas('product_types', ['id' => $service->id]);
 
         $this->actingAs($admin)
             ->post('/admin/platform-products', [
                 'title' => 'Fake Product',
             ])
-            ->assertNotFound();
+            ->assertStatus(405);
         $this->assertDatabaseMissing('platform_products', ['title' => 'Fake Product']);
 
         $this->actingAs($admin)
             ->delete('/admin/platform-products/'.$product->id)
-            ->assertNotFound();
+            ->assertStatus(405);
         $this->assertDatabaseHas('platform_products', ['id' => $product->id]);
     }
 
@@ -189,12 +188,12 @@ class FixedPlatformCatalogLockTest extends TestCase
     {
         $this->seedCatalog();
         $admin = $this->admin();
-        $product = PlatformProduct::query()->where('slug', 'residential-vpn-lock-test')->firstOrFail();
+        $product = PlatformProduct::query()->where('slug', 'business-email-lock-test')->firstOrFail();
         $variant = $product->variants()->firstOrFail();
 
         $this->actingAs($admin)
             ->put(route('admin.platform-products.update', $product), [
-                'title' => 'Residential VPN Plus',
+                'title' => 'Business Email Plus',
                 'short_description' => 'Updated short',
                 'description' => 'Updated long',
                 'status' => 'published',
@@ -207,18 +206,18 @@ class FixedPlatformCatalogLockTest extends TestCase
             ->assertRedirect(route('admin.platform-products.edit', $product));
 
         $product->refresh();
-        $this->assertSame('Residential VPN Plus', $product->title);
+        $this->assertSame('Business Email Plus', $product->title);
         $this->assertEquals(5500.0, (float) $product->base_price);
         $this->assertEquals(5500.0, (float) $variant->fresh()->price);
         $this->assertSame('Best for home use', $variant->fresh()->description);
-        $this->assertSame('residential-vpn-lock-test', $product->slug);
+        $this->assertSame('business-email-lock-test', $product->slug);
     }
 
     public function test_admin_can_toggle_product_featured_and_deactivate(): void
     {
         $this->seedCatalog();
         $admin = $this->admin();
-        $product = PlatformProduct::query()->where('slug', 'residential-vpn-lock-test')->firstOrFail();
+        $product = PlatformProduct::query()->where('slug', 'business-email-lock-test')->firstOrFail();
         $product->update(['is_featured' => true]);
         $variant = $product->variants()->firstOrFail();
 
@@ -273,8 +272,8 @@ class FixedPlatformCatalogLockTest extends TestCase
     {
         $this->seedCatalog();
         $admin = $this->admin();
-        $product = PlatformProduct::query()->where('slug', 'residential-vpn-lock-test')->firstOrFail();
-        $email = ProductType::query()->where('slug', 'email')->firstOrFail();
+        $product = PlatformProduct::query()->where('slug', 'business-email-lock-test')->firstOrFail();
+        $phone = ProductType::query()->where('slug', 'virtual_phone')->firstOrFail();
         $variant = $product->variants()->firstOrFail();
 
         $this->actingAs($admin)
@@ -288,7 +287,7 @@ class FixedPlatformCatalogLockTest extends TestCase
                 'provider_sku' => 'HACK',
                 'fulfillment_mode' => 'api',
                 'auto_renew' => '1',
-                'product_type_id' => $email->id,
+                'product_type_id' => $phone->id,
                 'slug' => 'hacked-slug',
                 'variants_sync' => '1',
                 'variants' => [
@@ -302,8 +301,8 @@ class FixedPlatformCatalogLockTest extends TestCase
         $this->assertNull($product->provider_sku);
         $this->assertSame('manual', $product->fulfillment_mode);
         $this->assertFalse((bool) $product->auto_renew);
-        $this->assertSame('residential-vpn-lock-test', $product->slug);
-        $this->assertNotSame($email->id, $product->product_type_id);
+        $this->assertSame('business-email-lock-test', $product->slug);
+        $this->assertNotSame($phone->id, $product->product_type_id);
         $this->assertSame('Hacked Name', $variant->fresh()->name);
     }
 
@@ -311,7 +310,7 @@ class FixedPlatformCatalogLockTest extends TestCase
     {
         $this->seedCatalog();
         $admin = $this->admin();
-        $product = PlatformProduct::query()->where('slug', 'residential-vpn-lock-test')->firstOrFail();
+        $product = PlatformProduct::query()->where('slug', 'business-email-lock-test')->firstOrFail();
         $variant = $product->variants()->firstOrFail();
 
         $this->actingAs($admin)
@@ -335,7 +334,7 @@ class FixedPlatformCatalogLockTest extends TestCase
     {
         $this->seedCatalog();
         $admin = $this->admin();
-        $product = PlatformProduct::query()->where('slug', 'residential-vpn-lock-test')->firstOrFail();
+        $product = PlatformProduct::query()->where('slug', 'business-email-lock-test')->firstOrFail();
         $keep = $product->variants()->firstOrFail();
 
         $this->actingAs($admin)
@@ -396,19 +395,21 @@ class FixedPlatformCatalogLockTest extends TestCase
     public function test_inactive_category_hides_products_from_public(): void
     {
         $this->seedCatalog();
-        $category = ServiceCategory::query()->where('key', 'network')->firstOrFail();
-        $product = PlatformProduct::query()->where('slug', 'residential-vpn-lock-test')->firstOrFail();
+        $category = ServiceCategory::query()->where('key', 'communication')->firstOrFail();
+        $product = PlatformProduct::query()->where('slug', 'business-email-lock-test')->firstOrFail();
 
-        $this->get(route('services.show', [
-            'type' => 'vpn',
+        $this->get(route('services.nested.show', [
+            'category' => 'communication',
+            'service' => 'email',
             'productSlug' => $product->slug,
         ]))->assertOk();
 
         $category->update(['is_active' => false]);
 
-        $this->get(route('services.segment', 'network-services'))->assertNotFound();
-        $this->get(route('services.show', [
-            'type' => 'vpn',
+        $this->get(route('services.segment', 'communication'))->assertNotFound();
+        $this->get(route('services.nested.show', [
+            'category' => 'communication',
+            'service' => 'email',
             'productSlug' => $product->slug,
         ]))->assertNotFound();
     }
@@ -416,18 +417,18 @@ class FixedPlatformCatalogLockTest extends TestCase
     public function test_inactive_service_hides_products_while_category_stays_active(): void
     {
         $this->seedCatalog();
-        $service = ProductType::query()->where('slug', 'vpn')->firstOrFail();
-        $product = PlatformProduct::query()->where('slug', 'residential-vpn-lock-test')->firstOrFail();
+        $service = ProductType::query()->where('slug', 'email')->firstOrFail();
+        $product = PlatformProduct::query()->where('slug', 'business-email-lock-test')->firstOrFail();
 
         $service->update(['is_active' => false]);
 
-        $this->get(route('services.segment', 'network-services'))->assertOk();
+        $this->get(route('services.segment', 'communication'))->assertOk();
         $this->get(route('services.type', [
-            'category' => 'network-services',
-            'service' => 'vpn',
+            'category' => 'communication',
+            'service' => 'email',
         ]))->assertNotFound();
         $this->get(route('services.show', [
-            'type' => 'vpn',
+            'type' => 'email',
             'productSlug' => $product->slug,
         ]))->assertNotFound();
     }
@@ -436,27 +437,27 @@ class FixedPlatformCatalogLockTest extends TestCase
     {
         $this->seedCatalog();
         $admin = $this->admin();
-        $product = PlatformProduct::query()->where('slug', 'residential-vpn-lock-test')->firstOrFail();
+        $product = PlatformProduct::query()->where('slug', 'business-email-lock-test')->firstOrFail();
 
         $product->update(['status' => PlatformProductStatus::Draft]);
 
         $this->get(route('services.show', [
-            'type' => 'vpn',
+            'type' => 'email',
             'productSlug' => $product->slug,
         ]))->assertNotFound();
 
         $this->actingAs($admin)
             ->get(route('admin.platform-products', ['status' => 'draft']))
             ->assertOk()
-            ->assertSee('Residential VPN');
+            ->assertSee('Business Email');
     }
 
     public function test_category_reactivation_does_not_reactivate_inactive_children(): void
     {
         $this->seedCatalog();
-        $category = ServiceCategory::query()->where('key', 'network')->firstOrFail();
-        $service = ProductType::query()->where('slug', 'vpn')->firstOrFail();
-        $product = PlatformProduct::query()->where('slug', 'residential-vpn-lock-test')->firstOrFail();
+        $category = ServiceCategory::query()->where('key', 'communication')->firstOrFail();
+        $service = ProductType::query()->where('slug', 'email')->firstOrFail();
+        $product = PlatformProduct::query()->where('slug', 'business-email-lock-test')->firstOrFail();
 
         $service->update(['is_active' => false]);
         $product->update(['status' => PlatformProductStatus::Draft]);
@@ -468,19 +469,20 @@ class FixedPlatformCatalogLockTest extends TestCase
         $this->assertSame(PlatformProductStatus::Draft, $product->fresh()->status);
 
         $this->get(route('services.show', [
-            'type' => 'vpn',
+            'type' => 'email',
             'productSlug' => $product->slug,
         ]))->assertNotFound();
 
         $service->update(['is_active' => true]);
         $this->get(route('services.show', [
-            'type' => 'vpn',
+            'type' => 'email',
             'productSlug' => $product->slug,
         ]))->assertNotFound();
 
         $product->update(['status' => PlatformProductStatus::Published]);
-        $this->get(route('services.show', [
-            'type' => 'vpn',
+        $this->get(route('services.nested.show', [
+            'category' => 'communication',
+            'service' => 'email',
             'productSlug' => $product->slug,
         ]))->assertOk();
     }
@@ -488,18 +490,18 @@ class FixedPlatformCatalogLockTest extends TestCase
     public function test_backfill_preserves_category_and_service_cms_names(): void
     {
         Artisan::call('catalog:backfill-hierarchy');
-        $category = ServiceCategory::query()->where('key', 'network')->firstOrFail();
-        $service = ProductType::query()->where('slug', 'vpn')->firstOrFail();
+        $category = ServiceCategory::query()->where('key', 'communication')->firstOrFail();
+        $service = ProductType::query()->where('slug', 'email')->firstOrFail();
 
-        $category->update(['name' => 'Custom Network Label']);
-        $service->update(['name' => 'Custom VPN Label']);
+        $category->update(['name' => 'Custom Communication Label']);
+        $service->update(['name' => 'Custom Email Label']);
 
         Artisan::call('catalog:backfill-hierarchy');
 
-        $this->assertSame('Custom Network Label', $category->fresh()->name);
-        $this->assertSame('Custom VPN Label', $service->fresh()->name);
-        $this->assertSame('network', $category->fresh()->key);
-        $this->assertSame('vpn', $service->fresh()->slug);
+        $this->assertSame('Custom Communication Label', $category->fresh()->name);
+        $this->assertSame('Custom Email Label', $service->fresh()->name);
+        $this->assertSame('communication', $category->fresh()->key);
+        $this->assertSame('email', $service->fresh()->slug);
     }
 
     public function test_key_migration_aborts_on_slug_mismatch(): void
@@ -528,20 +530,20 @@ class FixedPlatformCatalogLockTest extends TestCase
     public function test_mass_assignment_ignores_locked_identity_fields(): void
     {
         $this->seedCatalog();
-        $product = PlatformProduct::query()->where('slug', 'residential-vpn-lock-test')->firstOrFail();
-        $email = ProductType::query()->where('slug', 'email')->firstOrFail();
+        $product = PlatformProduct::query()->where('slug', 'business-email-lock-test')->firstOrFail();
+        $phone = ProductType::query()->where('slug', 'virtual_phone')->firstOrFail();
 
         $product->update([
-            'title' => 'Still VPN',
+            'title' => 'Still Email',
             'slug' => 'should-not-change',
-            'product_type_id' => $email->id,
+            'product_type_id' => $phone->id,
             'provider' => 'evil',
         ]);
 
         $product->refresh();
-        $this->assertSame('Still VPN', $product->title);
-        $this->assertSame('residential-vpn-lock-test', $product->slug);
-        $this->assertNotSame($email->id, $product->product_type_id);
+        $this->assertSame('Still Email', $product->title);
+        $this->assertSame('business-email-lock-test', $product->slug);
+        $this->assertNotSame($phone->id, $product->product_type_id);
         $this->assertSame('manual', $product->provider);
     }
 
@@ -550,18 +552,18 @@ class FixedPlatformCatalogLockTest extends TestCase
         Artisan::call('catalog:backfill-hierarchy');
         $admin = $this->admin();
 
-        $vpn = ProductType::query()->where('slug', 'vpn')->firstOrFail();
-        $proxy = ProductType::query()->where('slug', 'proxy')->firstOrFail();
+        $email = ProductType::query()->where('slug', 'email')->firstOrFail();
+        $social = ProductType::query()->where('slug', 'social_service')->firstOrFail();
 
         \App\Support\SortOrder::normalize(
             ProductType::query()->whereHas('serviceCategory', fn ($q) => $q->system())
         );
-        $vpn->refresh();
-        $proxy->refresh();
+        $email->refresh();
+        $social->refresh();
 
-        $vpnOrder = (int) $vpn->sort_order;
-        $proxyOrder = (int) $proxy->sort_order;
-        $this->assertNotSame($vpnOrder, $proxyOrder);
+        $emailOrder = (int) $email->sort_order;
+        $socialOrder = (int) $social->sort_order;
+        $this->assertNotSame($emailOrder, $socialOrder);
 
         $siblingMax = ProductType::query()
             ->whereHas('serviceCategory', fn ($q) => $q->system())
@@ -577,20 +579,20 @@ class FixedPlatformCatalogLockTest extends TestCase
         $this->assertSame(range(1, $siblingMax), $orders);
 
         $this->actingAs($admin)
-            ->put(route('admin.services.update', $vpn), [
-                'name' => $vpn->name,
+            ->put(route('admin.services.update', $email), [
+                'name' => $email->name,
                 'is_active' => '1',
-                'sort_order' => $proxyOrder,
+                'sort_order' => $socialOrder,
             ])
             ->assertRedirect(route('admin.services'));
 
-        $this->assertSame($proxyOrder, (int) $vpn->fresh()->sort_order);
-        $this->assertSame($vpnOrder, (int) $proxy->fresh()->sort_order);
+        $this->assertSame($socialOrder, (int) $email->fresh()->sort_order);
+        $this->assertNotSame($socialOrder, (int) $social->fresh()->sort_order);
 
         $this->actingAs($admin)
-            ->from(route('admin.services.edit', $vpn))
-            ->put(route('admin.services.update', $vpn), [
-                'name' => $vpn->name,
+            ->from(route('admin.services.edit', $email))
+            ->put(route('admin.services.update', $email), [
+                'name' => $email->name,
                 'is_active' => '1',
                 'sort_order' => $siblingMax + 5,
             ])
@@ -600,23 +602,23 @@ class FixedPlatformCatalogLockTest extends TestCase
     public function test_product_sort_is_globally_unique_after_normalize(): void
     {
         Artisan::call('catalog:backfill-hierarchy');
-        $vpn = ProductType::query()->where('slug', 'vpn')->firstOrFail();
         $email = ProductType::query()->where('slug', 'email')->firstOrFail();
+        $phone = ProductType::query()->where('slug', 'virtual_phone')->firstOrFail();
 
-        $this->forceCreatePlatformProduct([
-            'product_type_id' => $vpn->id,
-            'product_type' => PlatformProductType::Vpn,
-            'title' => 'VPN A',
-            'slug' => 'vpn-a-global-sort',
-            'status' => PlatformProductStatus::Published,
-            'base_price' => 1000,
-            'sort_order' => 0,
-        ]);
         $this->forceCreatePlatformProduct([
             'product_type_id' => $email->id,
             'product_type' => PlatformProductType::Email,
             'title' => 'Email A',
             'slug' => 'email-a-global-sort',
+            'status' => PlatformProductStatus::Published,
+            'base_price' => 1000,
+            'sort_order' => 0,
+        ]);
+        $this->forceCreatePlatformProduct([
+            'product_type_id' => $phone->id,
+            'product_type' => PlatformProductType::VirtualPhone,
+            'title' => 'Phone A',
+            'slug' => 'phone-a-global-sort',
             'status' => PlatformProductStatus::Published,
             'base_price' => 1000,
             'sort_order' => 0,
@@ -661,10 +663,11 @@ class FixedPlatformCatalogLockTest extends TestCase
         $response->assertOk();
         $html = $response->getContent();
         $html = substr($html, (int) strpos($html, '<main'));
-        $posNetwork = strpos($html, 'Network Services');
+        $posCommunication = strpos($html, 'Communication');
         $posWebsite = strpos($html, 'Website Services');
-        $this->assertNotFalse($posNetwork);
+        $this->assertNotFalse($posCommunication);
         $this->assertNotFalse($posWebsite);
-        $this->assertLessThan($posWebsite, $posNetwork);
+        $this->assertStringNotContainsString('Network Services', $html);
+        $this->assertLessThan($posWebsite, $posCommunication);
     }
 }

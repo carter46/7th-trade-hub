@@ -17,15 +17,6 @@ class PlatformCatalogSeeder extends Seeder
     public function run(): void
     {
         $catalog = [
-            PlatformProductType::Vpn->value => [
-                'Dedicated IP VPN',
-            ],
-            PlatformProductType::Proxy->value => [
-                'ISP Proxy Bundle',
-            ],
-            PlatformProductType::Smtp->value => [
-                'Dedicated SMTP IP',
-            ],
             PlatformProductType::VirtualPhone->value => [
                 'US Virtual Number', 'UK Virtual Number', 'SMS-Ready Number',
             ],
@@ -59,10 +50,7 @@ class PlatformCatalogSeeder extends Seeder
         $categoryMap = [
             PlatformProductType::WebsitePackage->value => array_fill(0, 9, 'wp-starter'),
             PlatformProductType::Document->value => ['doc-hr', 'doc-legal', 'doc-contract', 'rc-invoice', 'rc-payment', 'rc-sales'],
-            PlatformProductType::Vpn->value => ['vpn-dedicated'],
             PlatformProductType::VirtualPhone->value => ['phone-us', 'phone-uk', 'phone-us'],
-            PlatformProductType::Proxy->value => ['proxy-residential'],
-            PlatformProductType::Smtp->value => ['smtp-transactional'],
             PlatformProductType::Email->value => ['email-business'],
             PlatformProductType::SocialService->value => ['social-growth', 'social-engagement', 'social-growth', 'social-engagement', 'social-growth'],
             PlatformProductType::Domain->value => ['domain-registration'],
@@ -151,12 +139,8 @@ class PlatformCatalogSeeder extends Seeder
     {
         $needsDuration = in_array($type, [
             PlatformProductType::WebsitePackage->value,
-            PlatformProductType::Vpn->value,
-            PlatformProductType::Vps->value,
             PlatformProductType::VirtualPhone->value,
             PlatformProductType::Email->value,
-            PlatformProductType::Smtp->value,
-            PlatformProductType::Proxy->value,
         ], true);
 
         if ($type === PlatformProductType::Domain->value) {

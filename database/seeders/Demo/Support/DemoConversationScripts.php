@@ -46,7 +46,7 @@ class DemoConversationScripts
     {
         return [
             'subject' => 'Service not delivered yet',
-            'body' => 'I paid for a VPN plan from my wallet, but I have not received the access details.',
+            'body' => 'I paid for an email plan from my wallet, but I have not received the access details.',
             'category' => 'order',
             'replies' => [
                 ['role' => 'user', 'body' => 'Still waiting after 48 hours.'],

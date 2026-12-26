@@ -129,7 +129,7 @@ class PlatformProduct extends Model
     {
         return $query->published()->whereHas('productType', function (Builder $service) {
             $service->where('is_active', true)
-                ->whereHas('serviceCategory', fn (Builder $cat) => $cat->where('is_active', true));
+                ->whereHas('serviceCategory', fn (Builder $cat) => $cat->system()->where('is_active', true));
         });
     }
 
@@ -151,7 +151,7 @@ class PlatformProduct extends Model
             ? $service->serviceCategory
             : $service->serviceCategory()->first();
 
-        return (bool) ($category && $category->is_active);
+        return (bool) ($category && $category->is_active && $category->isSystem());
     }
 
     public function scopeFeatured(Builder $query): Builder

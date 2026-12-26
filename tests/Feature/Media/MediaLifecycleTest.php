@@ -47,12 +47,12 @@ class MediaLifecycleTest extends TestCase
         $asset = $this->makeAsset($admin, 'banner.png');
 
         \Illuminate\Support\Facades\Artisan::call('catalog:backfill-hierarchy');
-        $vpn = ProductType::query()->where('slug', 'vpn')->firstOrFail();
+        $email = ProductType::query()->where('slug', 'email')->firstOrFail();
         $product = $this->forceCreatePlatformProduct([
             'title' => 'Path Check Product',
             'slug' => 'path-check-product',
-            'product_type_id' => $vpn->id,
-            'product_type' => 'vpn',
+            'product_type_id' => $email->id,
+            'product_type' => 'email',
             'status' => 'draft',
             'base_price' => 10,
         ]);
@@ -99,7 +99,7 @@ class MediaLifecycleTest extends TestCase
             'title' => 'Prod',
             'slug' => 'prod',
             'product_type_id' => $service->id,
-            'product_type' => 'vpn',
+            'product_type' => 'email',
             'status' => 'draft',
             'base_price' => 10,
             'hero_media_id' => $old->id,
@@ -135,7 +135,7 @@ class MediaLifecycleTest extends TestCase
         $asset = $this->makeAsset($admin);
 
         \Illuminate\Support\Facades\Artisan::call('catalog:backfill-hierarchy');
-        $category = ServiceCategory::query()->where('key', 'network')->firstOrFail();
+        $category = ServiceCategory::query()->where('key', 'communication')->firstOrFail();
         $category->update(['banner_media_id' => $asset->id]);
         app(MediaUsageService::class)->syncUsages($category, ['banner' => $asset->id]);
 
@@ -143,7 +143,7 @@ class MediaLifecycleTest extends TestCase
 
         $this->actingAs($admin)
             ->delete('/admin/service-categories/'.$category->id)
-            ->assertNotFound();
+            ->assertStatus(405);
 
         $this->assertDatabaseHas('service_categories', ['id' => $category->id]);
         $this->assertSame(1, app(MediaUsageService::class)->usageCount($asset->id));
@@ -157,12 +157,12 @@ class MediaLifecycleTest extends TestCase
         $asset->delete();
 
         \Illuminate\Support\Facades\Artisan::call('catalog:backfill-hierarchy');
-        $vpn = ProductType::query()->where('slug', 'vpn')->firstOrFail();
+        $email = ProductType::query()->where('slug', 'email')->firstOrFail();
         $product = $this->forceCreatePlatformProduct([
             'title' => 'Blocked Attach',
             'slug' => 'blocked-attach',
-            'product_type_id' => $vpn->id,
-            'product_type' => 'vpn',
+            'product_type_id' => $email->id,
+            'product_type' => 'email',
             'status' => 'draft',
             'base_price' => 10,
         ]);

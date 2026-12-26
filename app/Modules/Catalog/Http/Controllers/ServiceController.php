@@ -17,12 +17,22 @@ class ServiceController extends Controller
 {
     /** @var array<string, string> legacy division slug → group slug (target must differ) */
     private const DIVISION_TO_GROUP = [
-        'digital-services' => 'network-services',
         'web-solutions' => 'website-services',
     ];
 
     /** Retired segments that permanently redirect to the services hub. */
-    private const RETIRED_SEGMENTS = ['trust-escrow', 'trust-protection', 'escrow_service'];
+    private const RETIRED_SEGMENTS = [
+        'trust-escrow',
+        'trust-protection',
+        'escrow_service',
+        'digital-services',
+        'network-services',
+        'vpn',
+        'proxy',
+        'smtp',
+        'rdp',
+        'vps',
+    ];
 
     public function __construct(
         private CatalogBrowseService $browse,
@@ -268,6 +278,10 @@ class ServiceController extends Controller
      */
     public function pair(Request $request, string $category, string $service): View|RedirectResponse
     {
+        if ($this->isRetiredSegment($category) || $this->isRetiredSegment($service)) {
+            return redirect()->route('services', status: 301);
+        }
+
         if ($redirect = $this->redirectLegacyReceipt($category, $service)) {
             return $redirect;
         }
@@ -291,6 +305,10 @@ class ServiceController extends Controller
      */
     public function nestedShow(string $category, string $service, string $productSlug): View|RedirectResponse
     {
+        if ($this->isRetiredSegment($category) || $this->isRetiredSegment($service)) {
+            return redirect()->route('services', status: 301);
+        }
+
         if ($service === 'receipt' || $category === 'receipt') {
             return $this->redirectLegacyReceiptProduct($productSlug);
         }
@@ -359,7 +377,7 @@ class ServiceController extends Controller
      */
     public function segment(string $segment): View|RedirectResponse
     {
-        if (in_array($segment, self::RETIRED_SEGMENTS, true)) {
+        if ($this->isRetiredSegment($segment)) {
             return redirect()->route('services', status: 301);
         }
 
@@ -406,6 +424,11 @@ class ServiceController extends Controller
         abort(404);
     }
 
+    private function isRetiredSegment(string $segment): bool
+    {
+        return in_array($segment, self::RETIRED_SEGMENTS, true);
+    }
+
     private function redirectLegacyReceipt(string $category, string $service): ?RedirectResponse
     {
         if ($service === 'receipt' && in_array($category, ['business-documents', 'receipt'], true)) {
@@ -442,7 +465,7 @@ class ServiceController extends Controller
 
     private function redirectToCanonicalProduct(PlatformProduct $product): RedirectResponse
     {
-        $typeSlug = $product->typeSlug() ?? 'vpn';
+        $typeSlug = $product->typeSlug() ?? 'email';
 
         try {
             $enumType = PlatformProductType::from($typeSlug);

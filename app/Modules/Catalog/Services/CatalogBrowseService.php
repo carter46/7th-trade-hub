@@ -149,7 +149,7 @@ class CatalogBrowseService
     /** Canonical public URL for a product detail page. */
     public function productUrl(PlatformProduct $product): string
     {
-        $typeSlug = $product->typeSlug() ?? 'vpn';
+        $typeSlug = $product->typeSlug() ?? 'email';
         $categorySlug = $product->relationLoaded('productType')
             ? $product->productType?->serviceCategory?->slug
             : null;

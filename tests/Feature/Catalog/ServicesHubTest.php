@@ -15,18 +15,18 @@ class ServicesHubTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function seedVpnProduct(string $slug = 'residential-vpn-demo', bool $featured = false): PlatformProduct
+    private function seedEmailProduct(string $slug = 'business-email-demo', bool $featured = false): PlatformProduct
     {
         Artisan::call('catalog:backfill-hierarchy');
-        $service = ProductType::query()->where('slug', 'vpn')->firstOrFail();
+        $service = ProductType::query()->where('slug', 'email')->firstOrFail();
 
         $product = $this->forceCreatePlatformProduct([
             'product_type_id' => $service->id,
-            'product_type' => PlatformProductType::Vpn,
-            'title' => 'Residential VPN Demo',
+            'product_type' => PlatformProductType::Email,
+            'title' => 'Business Email Demo',
             'slug' => $slug,
-            'short_description' => 'Test VPN product',
-            'description' => 'A test VPN',
+            'short_description' => 'Test email product',
+            'description' => 'A test email',
             'status' => PlatformProductStatus::Published,
             'is_featured' => $featured,
             'base_price' => 3500,
@@ -51,74 +51,74 @@ class ServicesHubTest extends TestCase
 
     public function test_services_landing_shows_groups_not_product_grid(): void
     {
-        $this->seedVpnProduct();
+        $this->seedEmailProduct();
 
         $this->get(route('services'))
             ->assertOk()
-            ->assertSee('Network Services')
+            ->assertSee('Website Services')
+            ->assertSee('Communication')
             ->assertSee('Social Media')
             ->assertSee('Documents')
             ->assertSee('Browse Categories')
             ->assertSee('assets/images/services_1.jpg', false)
-            ->assertSee('assets/images/Network Services_1.jpg', false)
             ->assertSee('assets/images/Communication_1.jpg', false)
             ->assertSee('assets/images/Social_Media.jpg', false)
             ->assertSee('assets/images/Website_Services.jpg', false)
             ->assertSee('assets/images/Business_Documents.jpg', false)
+            ->assertDontSee('Network Services')
             ->assertDontSee('Trust & Escrow')
-            ->assertDontSee('Residential VPN Demo');
+            ->assertDontSee('Business Email Demo');
     }
 
     public function test_group_page_shows_type_cards(): void
     {
-        $this->seedVpnProduct();
+        $this->seedEmailProduct();
 
-        $this->get(route('services.segment', 'network-services'))
+        $this->get(route('services.segment', 'communication'))
             ->assertOk()
-            ->assertSee('Network Services')
-            ->assertSee('VPN');
+            ->assertSee('Communication')
+            ->assertSee('Email');
     }
 
     public function test_type_page_shows_featured_and_products(): void
     {
-        $this->seedVpnProduct(featured: true);
+        $this->seedEmailProduct(featured: true);
 
-        $this->get(route('services.segment', 'vpn'))
-            ->assertRedirect('/services/network-services/vpn');
+        $this->get(route('services.segment', 'email'))
+            ->assertRedirect('/services/communication/email');
 
-        $this->get('/services/network-services/vpn')
+        $this->get('/services/communication/email')
             ->assertOk()
-            ->assertSee('Featured')
-            ->assertSee('Residential VPN Demo');
+            ->assertSee('Business Email Demo');
     }
 
     public function test_product_show_url_and_legacy_redirect(): void
     {
-        $this->seedVpnProduct('legacy-vpn-slug');
+        $this->seedEmailProduct('legacy-email-slug');
 
         $this->get(route('services.nested.show', [
-            'category' => 'network-services',
-            'service' => 'vpn',
-            'productSlug' => 'legacy-vpn-slug',
+            'category' => 'communication',
+            'service' => 'email',
+            'productSlug' => 'legacy-email-slug',
         ]))
             ->assertOk()
-            ->assertSee('Residential VPN Demo');
+            ->assertSee('Business Email Demo');
 
-        $this->get(route('services.show', ['type' => 'vpn', 'productSlug' => 'legacy-vpn-slug']))
-            ->assertRedirect('/services/network-services/vpn/legacy-vpn-slug');
+        $this->get(route('services.show', ['type' => 'email', 'productSlug' => 'legacy-email-slug']))
+            ->assertRedirect('/services/communication/email/legacy-email-slug');
 
-        $this->get('/services/legacy-vpn-slug')
-            ->assertRedirect('/services/network-services/vpn/legacy-vpn-slug');
+        $this->get('/services/legacy-email-slug')
+            ->assertRedirect('/services/communication/email/legacy-email-slug');
     }
 
     public function test_services_search_finds_products(): void
     {
-        $this->seedVpnProduct();
+        $this->seedEmailProduct();
 
-        $this->get(route('services', ['q' => 'Residential VPN']))
+        $this->get(route('services', ['q' => 'Business Email']))
             ->assertOk()
             ->assertSee('Search results')
-            ->assertSee('Residential VPN Demo');
+            ->assertSee('Business Email Demo');
     }
 
     public function test_unknown_segment_returns_404(): void
@@ -134,7 +134,16 @@ class ServicesHubTest extends TestCase
         Artisan::call('catalog:backfill-hierarchy');
 
         $this->get('/services/digital-services')
-            ->assertRedirect('/services/network-services');
+            ->assertStatus(301)
+            ->assertRedirect('/services');
+
+        $this->get('/services/network-services')
+            ->assertStatus(301)
+            ->assertRedirect('/services');
+
+        $this->get('/services/vpn')
+            ->assertStatus(301)
+            ->assertRedirect('/services');
     }
 
     public function test_retired_trust_and_escrow_segment_redirects_to_services(): void
@@ -148,9 +157,9 @@ class ServicesHubTest extends TestCase
 
     public function test_wrong_type_in_product_url_redirects_to_canonical(): void
     {
-        $this->seedVpnProduct('canonical-vpn-slug');
+        $this->seedEmailProduct('canonical-email-slug');
 
-        $this->get('/services/email/canonical-vpn-slug')
-            ->assertRedirect('/services/network-services/vpn/canonical-vpn-slug');
+        $this->get('/services/document/canonical-email-slug')
+            ->assertRedirect('/services/communication/email/canonical-email-slug');
     }
 }

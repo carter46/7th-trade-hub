@@ -35,12 +35,12 @@ class ManualBankTransferOrderTest extends TestCase
     private function seedSimpleProduct(): \App\Models\PlatformProduct
     {
         Artisan::call('catalog:backfill-hierarchy');
-        $service = ProductType::query()->where('slug', 'vpn')->firstOrFail();
+        $service = ProductType::query()->where('slug', 'email')->firstOrFail();
 
         $product = $this->forceCreatePlatformProduct([
             'title' => 'Test Hosting',
             'slug' => 'test-hosting-'.Str::lower(Str::random(4)),
-            'product_type' => PlatformProductType::Vpn,
+            'product_type' => PlatformProductType::Email,
             'product_type_id' => $service->id,
             'status' => PlatformProductStatus::Published,
             'base_price' => 2500,

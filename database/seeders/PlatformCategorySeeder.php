@@ -31,29 +31,10 @@ class PlatformCategorySeeder extends Seeder
                 ['name' => 'Legal', 'slug' => 'doc-legal'],
                 ['name' => 'Contracts', 'slug' => 'doc-contract'],
             ],
-            PlatformProductType::Vpn->value => [
-                ['name' => 'Residential', 'slug' => 'vpn-residential'],
-                ['name' => 'Business', 'slug' => 'vpn-business'],
-                ['name' => 'Gaming', 'slug' => 'vpn-gaming'],
-                ['name' => 'Dedicated', 'slug' => 'vpn-dedicated'],
-            ],
             PlatformProductType::VirtualPhone->value => [
                 ['name' => 'US Numbers', 'slug' => 'phone-us'],
                 ['name' => 'UK Numbers', 'slug' => 'phone-uk'],
                 ['name' => 'NG Numbers', 'slug' => 'phone-ng'],
-            ],
-            PlatformProductType::Vps->value => [
-                ['name' => 'Shared VPS', 'slug' => 'vps-shared'],
-                ['name' => 'Dedicated VPS', 'slug' => 'vps-dedicated'],
-            ],
-            PlatformProductType::Proxy->value => [
-                ['name' => 'Datacenter', 'slug' => 'proxy-datacenter'],
-                ['name' => 'Residential', 'slug' => 'proxy-residential'],
-                ['name' => 'Mobile', 'slug' => 'proxy-mobile'],
-            ],
-            PlatformProductType::Smtp->value => [
-                ['name' => 'Transactional', 'slug' => 'smtp-transactional'],
-                ['name' => 'Marketing', 'slug' => 'smtp-marketing'],
             ],
             PlatformProductType::Email->value => [
                 ['name' => 'Business Mail', 'slug' => 'email-business'],

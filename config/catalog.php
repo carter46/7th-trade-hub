@@ -32,13 +32,13 @@ return [
             'default_route' => 'website-listings',
             'card_image' => 'assets/images/Website_Services.jpg',
             'banner_image' => 'assets/images/Website_Services.jpg',
-            'short_description' => 'Hosted website packages with demos and support windows.',
+            'short_description' => 'Scripts, templates, and custom websites with demos and support windows.',
             'hero_title' => 'Website Packages',
-            'hero_subtitle' => 'Pick a package with demo access and clear deliverables.',
+            'hero_subtitle' => 'Choose from scripts, templates, and custom websites.',
             'benefits' => [
+                'Scripts, templates, and custom websites',
                 'Demo environments to preview before you buy',
-                'Defined support period on eligible packages',
-                'Business-ready industry options',
+                'Defined support period on eligible options',
             ],
             'faq' => [
                 ['q' => 'How do demos work?', 'a' => 'Eligible packages include a demo URL and login so you can explore before checkout.'],
@@ -90,70 +90,6 @@ return [
             ],
             'faq' => [
                 ['q' => 'How quickly is a number provisioned?', 'a' => 'Most orders are fulfilled after payment confirmation according to the product notes.'],
-            ],
-        ],
-        'vpn' => [
-            'label' => 'VPN',
-            'icon' => 'lock',
-            'default_route' => 'services',
-            'short_description' => 'Residential, gaming, and business VPN plans.',
-            'hero_title' => 'VPN Services',
-            'hero_subtitle' => 'Secure connections with plans for homes, teams, and gaming.',
-            'benefits' => [
-                'Multiple plan tiers',
-                'Clear duration and pricing',
-                'Secure platform checkout',
-            ],
-            'faq' => [
-                ['q' => 'Which VPN should I pick?', 'a' => 'Use category filters (Residential, Gaming, Business) or compare featured plans below.'],
-            ],
-        ],
-        'vps' => [
-            'label' => 'VPS',
-            'icon' => 'monitoring',
-            'default_route' => 'services',
-            'short_description' => 'Shared and dedicated VPS options for apps and sites.',
-            'hero_title' => 'VPS Hosting',
-            'hero_subtitle' => 'Scale from shared to dedicated resources as you grow.',
-            'benefits' => [
-                'Shared and dedicated tiers',
-                'Transparent monthly pricing',
-                'Suitable for apps, sites, and automation',
-            ],
-            'faq' => [
-                ['q' => 'Is management included?', 'a' => 'Check each product description for managed vs self-managed details.'],
-            ],
-        ],
-        'proxy' => [
-            'label' => 'Proxy',
-            'icon' => 'tune',
-            'default_route' => 'services',
-            'short_description' => 'Datacenter, residential, and mobile proxy pools.',
-            'hero_title' => 'Proxy Services',
-            'hero_subtitle' => 'Pick the proxy type that matches your use case.',
-            'benefits' => [
-                'Datacenter, residential, and mobile options',
-                'Plan-based pricing',
-                'Filter by category quickly',
-            ],
-            'faq' => [
-                ['q' => 'Can I switch plans later?', 'a' => 'Purchase a new plan that fits; contact support if you need help migrating.'],
-            ],
-        ],
-        'smtp' => [
-            'label' => 'SMTP',
-            'icon' => 'messages',
-            'default_route' => 'services',
-            'short_description' => 'Transactional and marketing SMTP capacity.',
-            'hero_title' => 'SMTP Services',
-            'hero_subtitle' => 'Reliable outbound email for transactional and marketing flows.',
-            'benefits' => [
-                'Transactional and marketing tiers',
-                'Clear send volume expectations on plans',
-                'Platform-protected checkout',
-            ],
-            'faq' => [
-                ['q' => 'Do you provide warm-up guidance?', 'a' => 'Product pages note recommended use; follow your own compliance and deliverability practices.'],
             ],
         ],
         'domain' => [
@@ -213,23 +149,6 @@ return [
     | Defaults can be overridden via catalog_page_contents (scope=group).
     */
     'groups' => [
-        'network-services' => [
-            'label' => 'Network Services',
-            'banner_image' => 'assets/images/Network Services_1.jpg',
-            'card_image' => 'assets/images/Network Services_1.jpg',
-            'short_description' => 'VPN, SMTP, and proxy plans for connectivity and infrastructure.',
-            'hero_title' => 'Network Services',
-            'hero_subtitle' => 'Secure connections, mail relay, and proxies in one place.',
-            'benefits' => [
-                'Infrastructure and connectivity in one browse path',
-                'Compare plans by type before you buy',
-                'Transparent NGN pricing',
-            ],
-            'faq' => [
-                ['q' => 'Where do I start?', 'a' => 'Pick a type card below (VPN, SMTP, or Proxy), then filter plans on the type page.'],
-            ],
-            'types' => ['vpn', 'smtp', 'proxy'],
-        ],
         'communication' => [
             'label' => 'Communication',
             'banner_image' => 'assets/images/Communication_1.jpg',
@@ -260,12 +179,12 @@ return [
             'label' => 'Website Services',
             'banner_image' => 'assets/images/Website_Services.jpg',
             'card_image' => 'assets/images/Website_Services.jpg',
-            'short_description' => 'Hosted packages and domain services.',
+            'short_description' => 'Scripts, templates, and custom websites.',
             'hero_title' => 'Website Services',
-            'hero_subtitle' => 'From hosted packages to domains, build your web presence.',
+            'hero_subtitle' => 'Scripts, templates, and custom websites, plus domain services.',
             'benefits' => [
-                'Packages and domains together',
-                'Demos on eligible packages',
+                'Scripts, templates, and custom websites',
+                'Demos on eligible options',
                 'Straightforward next steps after purchase',
             ],
             'faq' => [],
@@ -294,12 +213,12 @@ return [
     'divisions' => [
         'digital-services' => [
             'label' => 'Digital Services',
-            'description' => 'VPN, proxies, SMTP, phone numbers, email, and social growth.',
-            'types' => ['vpn', 'proxy', 'smtp', 'virtual_phone', 'email', 'social_service'],
+            'description' => 'Phone numbers, email, and social growth.',
+            'types' => ['virtual_phone', 'email', 'social_service'],
         ],
         'web-solutions' => [
             'label' => 'Web Solutions',
-            'description' => 'Hosted packages and domains.',
+            'description' => 'Scripts, templates, and custom websites.',
             'types' => ['website_package', 'domain'],
         ],
         'business-documents' => [

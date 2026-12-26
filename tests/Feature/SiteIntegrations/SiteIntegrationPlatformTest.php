@@ -328,29 +328,13 @@ class SiteIntegrationPlatformTest extends TestCase
         \Illuminate\Support\Facades\Artisan::call('catalog:backfill-hierarchy');
 
         $service = \App\Models\ProductType::query()
-            ->where('slug', 'vpn')
-            ->first();
-
-        if (! $service) {
-            $category = $this->forceCreateServiceCategory([
-                'name' => 'Network Services',
-                'slug' => 'network-services-test',
-                'is_active' => true,
-                'sort_order' => 2,
-            ]);
-            $service = $this->forceCreateProductType([
-                'service_category_id' => $category->id,
-                'name' => 'VPN',
-                'slug' => 'vpn',
-                'is_active' => true,
-                'sort_order' => 1,
-            ]);
-        }
+            ->where('slug', 'email')
+            ->firstOrFail();
 
         $product = $this->forceCreatePlatformProduct([
-            'title' => 'Business VPN',
-            'slug' => 'business-vpn-'.Str::lower(Str::random(4)),
-            'product_type' => PlatformProductType::Vpn,
+            'title' => 'Business Email',
+            'slug' => 'business-email-'.Str::lower(Str::random(4)),
+            'product_type' => PlatformProductType::Email,
             'product_type_id' => $service->id,
             'status' => PlatformProductStatus::Published,
             'base_price' => 5000,

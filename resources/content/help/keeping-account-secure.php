@@ -7,7 +7,7 @@ return [
     'intro' => 'Verify your email, strengthen passwords, complete KYC when needed, and pay safely through platform checkout.',
     'summary' => 'Security on 7th Trade Hub combines account hygiene, KYC, safe payments, and scam awareness.',
     'updated_at' => '2026-09-27',
-    'hero_image' => 'assets/images/Network Services_1.jpg',
+    'hero_image' => 'assets/images/services_1.jpg',
     'printable' => true,
     'related' => ['getting-started', 'browsing-purchasing-services', 'billing-wallets-payments'],
     'platform_actions' => [

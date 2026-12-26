@@ -40,12 +40,12 @@ class KoraPayCheckoutTest extends TestCase
     private function seedProduct(): PlatformProduct
     {
         Artisan::call('catalog:backfill-hierarchy');
-        $service = ProductType::query()->where('slug', 'vpn')->firstOrFail();
+        $service = ProductType::query()->where('slug', 'email')->firstOrFail();
 
         $product = $this->forceCreatePlatformProduct([
             'title' => 'Kora Hosting',
             'slug' => 'kora-hosting-'.Str::lower(Str::random(4)),
-            'product_type' => PlatformProductType::Vpn,
+            'product_type' => PlatformProductType::Email,
             'product_type_id' => $service->id,
             'status' => PlatformProductStatus::Published,
             'base_price' => 2500,

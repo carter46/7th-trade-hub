@@ -13,11 +13,11 @@
             ],
             [
                 'q' => 'What services can I browse?',
-                'a' => 'Open Services to explore categories like Network, Communication, Website Services, Social Media, and Documents. Each card is a live service with its own products and pricing.',
+                'a' => 'Open Services to explore Website Services, Communication, Social Media, and Documents. Each card is a live service with its own products and pricing.',
             ],
             [
-                'q' => 'How do website packages work?',
-                'a' => 'Pick a package such as Online banking, Real estate, Law firm, or Shipment and logistics, review the demo and deliverables on the product page, then check out when you are ready. Support details are listed on each package.',
+                'q' => 'How do website services work?',
+                'a' => 'Choose from scripts, templates, and custom websites. Review the demo and deliverables on the product page, then check out when you are ready. Support details are listed on each option.',
             ],
             [
                 'q' => 'Can I buy domains and business documents here?',

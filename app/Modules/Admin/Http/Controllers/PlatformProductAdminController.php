@@ -37,6 +37,7 @@ class PlatformProductAdminController extends Controller
     public function index(Request $request): View
     {
         $products = PlatformProduct::query()
+            ->whereHas('productType.serviceCategory', fn ($q) => $q->system())
             ->with(['productType.serviceCategory', 'heroMedia.variants', 'activeVariants'])
             ->when($request->filled('q'), function ($q) use ($request) {
                 $term = '%'.$request->string('q')->toString().'%';

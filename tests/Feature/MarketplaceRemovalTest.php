@@ -221,14 +221,14 @@ class MarketplaceRemovalTest extends TestCase
     private function seedVpnProduct(): PlatformProduct
     {
         Artisan::call('catalog:backfill-hierarchy');
-        $service = ProductType::query()->where('slug', 'vpn')->firstOrFail();
+        $service = ProductType::query()->where('slug', 'email')->firstOrFail();
 
         $product = $this->forceCreatePlatformProduct([
             'product_type_id' => $service->id,
-            'product_type' => PlatformProductType::Vpn,
-            'title' => 'Removal Test VPN',
-            'slug' => 'removal-test-vpn',
-            'short_description' => 'Test VPN',
+            'product_type' => PlatformProductType::Email,
+            'title' => 'Removal Test Email',
+            'slug' => 'removal-test-email',
+            'short_description' => 'Test email',
             'status' => PlatformProductStatus::Published,
             'base_price' => 5000,
             'sort_order' => 1,

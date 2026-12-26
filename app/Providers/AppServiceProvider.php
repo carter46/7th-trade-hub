@@ -176,7 +176,6 @@ class AppServiceProvider extends ServiceProvider
             }
 
             $headerServiceIcons = [
-                'network-services' => 'monitoring',
                 'communication' => 'mail',
                 'social-media' => 'analytics',
                 'website-services' => 'monitor',

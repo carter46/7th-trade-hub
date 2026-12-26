@@ -21,20 +21,20 @@ class CatalogHierarchyTest extends TestCase
     {
         Artisan::call('catalog:backfill-hierarchy');
 
-        return ProductType::query()->where('slug', 'vpn')->firstOrFail();
+        return ProductType::query()->where('slug', 'email')->firstOrFail();
     }
 
-    private function seedVpnProduct(string $slug = 'residential-vpn-demo', bool $featured = false): PlatformProduct
+    private function seedEmailProduct(string $slug = 'business-email-demo', bool $featured = false): PlatformProduct
     {
         $service = $this->seedHierarchy();
 
         $product = $this->forceCreatePlatformProduct([
             'product_type_id' => $service->id,
-            'product_type' => PlatformProductType::Vpn,
-            'title' => 'Residential VPN Demo',
+            'product_type' => PlatformProductType::Email,
+            'title' => 'Business Email Demo',
             'slug' => $slug,
-            'short_description' => 'Test VPN product',
-            'description' => 'A test VPN',
+            'short_description' => 'Test email product',
+            'description' => 'A test email',
             'status' => PlatformProductStatus::Published,
             'is_featured' => $featured,
             'base_price' => 3500,
@@ -60,13 +60,15 @@ class CatalogHierarchyTest extends TestCase
 
     public function test_backfill_is_idempotent_and_links_products(): void
     {
-        $this->forceCreatePlatformProduct([
-            'product_type' => PlatformProductType::Vpn,
-            'title' => 'Legacy VPN',
-            'slug' => 'legacy-vpn-link',
-            'status' => PlatformProductStatus::Draft,
-            'base_price' => 1000,
-        ]);
+        if (! PlatformProduct::query()->where('slug', 'business-email-starter')->exists()) {
+            $this->forceCreatePlatformProduct([
+                'product_type' => PlatformProductType::Email,
+                'title' => 'Business Email Starter',
+                'slug' => 'business-email-starter',
+                'status' => PlatformProductStatus::Draft,
+                'base_price' => 1000,
+            ]);
+        }
 
         Artisan::call('catalog:backfill-hierarchy');
         $first = ServiceCategory::count();
@@ -76,13 +78,16 @@ class CatalogHierarchyTest extends TestCase
 
         $this->assertSame($first, ServiceCategory::count());
         $this->assertSame($services, ProductType::count());
-        $this->assertGreaterThanOrEqual(5, $first);
+        $this->assertGreaterThanOrEqual(4, $first);
+        $this->assertFalse(ServiceCategory::where('slug', 'network-services')->exists());
+        $this->assertFalse(ProductType::where('slug', 'vpn')->exists());
         $this->assertFalse(ServiceCategory::where('slug', 'trust-escrow')->exists());
         $this->assertFalse(ProductType::where('slug', 'escrow_service')->exists());
 
-        $product = PlatformProduct::where('slug', 'legacy-vpn-link')->first();
+        $product = PlatformProduct::where('slug', 'business-email-starter')->first();
+        $this->assertNotNull($product);
         $this->assertNotNull($product->product_type_id);
-        $this->assertSame('vpn', ProductType::find($product->product_type_id)?->slug);
+        $this->assertSame('email', ProductType::find($product->product_type_id)?->slug);
         $this->assertSame('manual', $product->provider);
         $this->assertSame('manual', $product->fulfillment_mode);
         $this->assertFalse($product->auto_renew);
@@ -90,77 +95,86 @@ class CatalogHierarchyTest extends TestCase
 
     public function test_services_index_uses_db_service_categories(): void
     {
-        $this->seedVpnProduct();
+        $this->seedEmailProduct();
 
         $this->get(route('services'))
             ->assertOk()
-            ->assertSee('Network Services')
+            ->assertSee('Communication')
+            ->assertSee('Website Services')
             ->assertSee('Documents')
             ->assertSee('Browse Categories')
-            ->assertDontSee('Residential VPN Demo');
+            ->assertDontSee('Network Services')
+            ->assertDontSee('Business Email Demo');
     }
 
     public function test_group_page_lists_services(): void
     {
-        $this->seedVpnProduct();
+        $this->seedEmailProduct();
 
         $this->get(route('services.segment', 'network-services'))
+            ->assertStatus(301)
+            ->assertRedirect(route('services'));
+
+        $this->get(route('services.segment', 'communication'))
             ->assertOk()
-            ->assertSee('Network Services')
-            ->assertSee('VPN')
-            ->assertDontSee('VPS');
+            ->assertSee('Communication')
+            ->assertSee('Email')
+            ->assertDontSee('VPN');
     }
 
     public function test_service_page_lists_products(): void
     {
-        $this->seedVpnProduct(featured: true);
+        $this->seedEmailProduct(featured: true);
 
         $this->get(route('services.segment', 'vpn'))
-            ->assertRedirect('/services/network-services/vpn');
+            ->assertStatus(301)
+            ->assertRedirect(route('services'));
 
-        $this->get(route('services.type', ['category' => 'network-services', 'service' => 'vpn']))
+        $this->get(route('services.segment', 'email'))
+            ->assertRedirect('/services/communication/email');
+
+        $this->get(route('services.type', ['category' => 'communication', 'service' => 'email']))
             ->assertOk()
-            ->assertSee('Featured')
-            ->assertSee('Residential VPN Demo');
+            ->assertSee('Business Email Demo');
     }
 
     public function test_service_category_rename_and_toggle_smoke(): void
     {
         Artisan::call('catalog:backfill-hierarchy');
         $admin = User::factory()->admin()->create(['email_verified_at' => now()]);
-        $category = ServiceCategory::query()->where('key', 'network')->firstOrFail();
+        $category = ServiceCategory::query()->where('key', 'communication')->firstOrFail();
         $slug = $category->slug;
 
         $this->actingAs($admin)
             ->put(route('admin.service-categories.update', $category), [
-                'name' => 'Network Hub Renamed',
+                'name' => 'Communication Hub Renamed',
                 'is_active' => 1,
                 'sort_order' => $category->sort_order,
             ])
             ->assertRedirect(route('admin.service-categories'));
 
         $category->refresh();
-        $this->assertSame('Network Hub Renamed', $category->name);
+        $this->assertSame('Communication Hub Renamed', $category->name);
         $this->assertSame($slug, $category->slug);
 
         $this->actingAs($admin)
             ->get(route('admin.service-categories'))
             ->assertOk()
-            ->assertSee('Network Hub Renamed')
+            ->assertSee('Communication Hub Renamed')
             ->assertDontSee('Add category');
     }
 
     public function test_product_filters_by_service_and_status(): void
     {
         $admin = User::factory()->admin()->create(['email_verified_at' => now()]);
-        $vpn = $this->seedVpnProduct('filter-vpn');
-        $emailService = ProductType::query()->where('slug', 'email')->firstOrFail();
+        $email = $this->seedEmailProduct('filter-email');
+        $phoneService = ProductType::query()->where('slug', 'virtual_phone')->firstOrFail();
 
         $this->forceCreatePlatformProduct([
-            'product_type_id' => $emailService->id,
-            'product_type' => PlatformProductType::Email,
-            'title' => 'Email Only Product',
-            'slug' => 'email-only-filter',
+            'product_type_id' => $phoneService->id,
+            'product_type' => PlatformProductType::VirtualPhone,
+            'title' => 'Phone Only Product',
+            'slug' => 'phone-only-filter',
             'status' => PlatformProductStatus::Draft,
             'base_price' => 2000,
             'provider' => 'manual',
@@ -169,12 +183,12 @@ class CatalogHierarchyTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('admin.platform-products', [
-                'service' => $vpn->product_type_id,
+                'service' => $email->product_type_id,
                 'status' => 'published',
             ]))
             ->assertOk()
-            ->assertSee('Residential VPN Demo')
-            ->assertDontSee('Email Only Product');
+            ->assertSee('Business Email Demo')
+            ->assertDontSee('Phone Only Product');
     }
 
     public function test_legacy_platform_categories_redirect(): void

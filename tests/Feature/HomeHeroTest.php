@@ -37,7 +37,7 @@ class HomeHeroTest extends TestCase
             ->assertDontSee('Crypto Cash Exchange', false)
             ->assertDontSee('Marketplace', false)
             ->assertSee('Website Packages', false)
-            ->assertSee('Hosted website packages with demos and support windows.', false)
+            ->assertSee('Scripts, templates, and custom websites with demos and support windows.', false)
             ->assertDontSee('Website Listings', false)
             ->assertDontSee('Buy or sell websites with escrow to protect both sides.', false);
 
@@ -53,17 +53,19 @@ class HomeHeroTest extends TestCase
         $this->seed(\Database\Seeders\PlatformCatalogSeeder::class);
         \Illuminate\Support\Facades\Artisan::call('catalog:backfill-hierarchy');
 
-        $vpn = \App\Models\ProductType::query()->where('slug', 'vpn')->firstOrFail();
+        $phone = \App\Models\ProductType::query()->where('slug', 'virtual_phone')->firstOrFail();
         $email = \App\Models\ProductType::query()->where('slug', 'email')->firstOrFail();
 
-        $vpn->forceFill(['sort_order' => 20])->save();
+        $phone->forceFill(['sort_order' => 20])->save();
         $email->forceFill(['sort_order' => 2])->save();
 
         $html = $this->get(route('home'))->assertOk()->getContent();
 
+        $this->assertStringNotContainsString('Network Services', $html);
+        $this->assertStringNotContainsString('VPN', $html);
         $this->assertLessThan(
-            strpos($html, 'Email Services'),
-            strpos($html, 'VPN')
+            strpos($html, 'Virtual Phone'),
+            strpos($html, 'Email Services')
         );
         $this->assertStringNotContainsString('Crypto Cash Exchange', $html);
     }

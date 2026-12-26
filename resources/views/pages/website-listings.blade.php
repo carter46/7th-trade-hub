@@ -7,7 +7,7 @@
     <div class="max-w-marketing mx-auto px-5 sm:px-6">
         <div class="text-center max-w-2xl mx-auto mb-10">
             <h1 class="text-3xl sm:text-4xl font-bold font-display mb-3">Website Listings</h1>
-            <p class="text-slate-400">Hosted packages and templates you can launch with duration plans.</p>
+            <p class="text-slate-400">Scripts, templates, and custom websites you can launch with duration plans.</p>
         </div>
 
         <div class="mb-8 flex justify-center">

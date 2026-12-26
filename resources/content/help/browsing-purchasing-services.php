@@ -5,7 +5,7 @@ return [
     'category_key' => 'services',
     'title' => 'Browsing and Purchasing Platform Services',
     'intro' => 'Explore service categories, filter products, choose variants, and check out with your wallet.',
-    'summary' => 'Browse digital services, website solutions, templates and other digital products, then pay from your funded Naira wallet.',
+    'summary' => 'Browse website services, communication, social media, and documents, then pay from your funded Naira wallet.',
     'updated_at' => '2026-09-27',
     'hero_image' => 'assets/images/services_1.jpg',
     'printable' => true,
@@ -21,7 +21,7 @@ return [
             'nav' => 'What services are available',
             'title' => 'What services are available',
             'blocks' => [
-                ['type' => 'paragraph', 'content' => 'The Services catalog groups our digital services, website solutions, templates and other digital products into categories. The Services page always shows what is currently available.'],
+                ['type' => 'paragraph', 'content' => 'The Services catalog has four groups: Website Services, Communication, Social Media, and Documents. Website Services covers scripts, templates, and custom websites. The Services page always shows what is currently available.'],
             ],
         ],
         [

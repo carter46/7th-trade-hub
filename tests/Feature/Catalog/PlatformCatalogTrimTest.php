@@ -20,6 +20,9 @@ class PlatformCatalogTrimTest extends TestCase
         $this->seed(\Database\Seeders\PlatformCatalogSeeder::class);
 
         foreach ([
+            ['slug' => 'com-domain-registration', 'title' => '.com Domain Registration', 'type' => PlatformProductType::Domain],
+            ['slug' => 'io-domain-registration', 'title' => '.io Domain Registration', 'type' => PlatformProductType::Domain],
+            ['slug' => 'co-domain-registration', 'title' => '.co Domain Registration', 'type' => PlatformProductType::Domain],
             ['slug' => 'ng-domain-registration', 'title' => '.ng Domain Registration', 'type' => PlatformProductType::Domain],
             ['slug' => 'domain-transfer-assist', 'title' => 'Domain Transfer Assist', 'type' => PlatformProductType::Domain],
             ['slug' => 'agency-showcase-site', 'title' => 'Agency Showcase Site', 'type' => PlatformProductType::WebsitePackage],
@@ -59,7 +62,7 @@ class PlatformCatalogTrimTest extends TestCase
         $this->assertSame(9, PlatformProduct::query()->ofType(PlatformProductType::WebsitePackage)->count());
     }
 
-    public function test_retires_website_templates_vps_and_trims_network_products(): void
+    public function test_retires_website_templates_and_network_products(): void
     {
         $this->seed(\Database\Seeders\PlatformCatalogSeeder::class);
         Artisan::call('catalog:backfill-hierarchy');
@@ -70,6 +73,9 @@ class PlatformCatalogTrimTest extends TestCase
             ['slug' => 'residential-vpn-pro', 'title' => 'Residential VPN Pro', 'type' => PlatformProductType::Vpn],
             ['slug' => 'datacenter-proxy-pack', 'title' => 'Datacenter Proxy Pack', 'type' => PlatformProductType::Proxy],
             ['slug' => 'smtp-starter-10k', 'title' => 'SMTP Starter 10k', 'type' => PlatformProductType::Smtp],
+            ['slug' => 'dedicated-ip-vpn', 'title' => 'Dedicated IP VPN', 'type' => PlatformProductType::Vpn],
+            ['slug' => 'isp-proxy-bundle', 'title' => 'ISP Proxy Bundle', 'type' => PlatformProductType::Proxy],
+            ['slug' => 'dedicated-smtp-ip', 'title' => 'Dedicated SMTP IP', 'type' => PlatformProductType::Smtp],
         ] as $row) {
             $product = new PlatformProduct;
             $product->forceFill([
@@ -85,7 +91,6 @@ class PlatformCatalogTrimTest extends TestCase
             ])->save();
         }
 
-        $network = ServiceCategory::query()->where('slug', 'network-services')->firstOrFail();
         $website = ServiceCategory::query()->where('slug', 'website-services')->firstOrFail();
 
         $retiredTemplate = new ProductType;
@@ -97,21 +102,11 @@ class PlatformCatalogTrimTest extends TestCase
             'is_active' => true,
         ])->save();
 
-        $retiredVps = new ProductType;
-        $retiredVps->forceFill([
-            'slug' => 'vps',
-            'service_category_id' => $network->id,
-            'name' => 'VPS',
-            'sort_order' => 99,
-            'is_active' => true,
-        ])->save();
-
         PlatformCatalogTrim::apply();
 
-        $this->assertDatabaseHas('platform_products', ['slug' => 'dedicated-ip-vpn']);
-        $this->assertDatabaseHas('platform_products', ['slug' => 'isp-proxy-bundle']);
-        $this->assertDatabaseHas('platform_products', ['slug' => 'dedicated-smtp-ip']);
-
+        $this->assertDatabaseMissing('platform_products', ['slug' => 'dedicated-ip-vpn']);
+        $this->assertDatabaseMissing('platform_products', ['slug' => 'isp-proxy-bundle']);
+        $this->assertDatabaseMissing('platform_products', ['slug' => 'dedicated-smtp-ip']);
         $this->assertDatabaseMissing('platform_products', ['slug' => 'corporate-landing-kit']);
         $this->assertDatabaseMissing('platform_products', ['slug' => 'starter-vps-1gb']);
         $this->assertDatabaseMissing('platform_products', ['slug' => 'residential-vpn-pro']);
@@ -120,10 +115,13 @@ class PlatformCatalogTrimTest extends TestCase
 
         $this->assertDatabaseMissing('product_types', ['slug' => 'website_template']);
         $this->assertDatabaseMissing('product_types', ['slug' => 'vps']);
+        $this->assertDatabaseMissing('product_types', ['slug' => 'vpn']);
+        $this->assertDatabaseMissing('product_types', ['slug' => 'proxy']);
+        $this->assertDatabaseMissing('product_types', ['slug' => 'smtp']);
 
-        $this->assertSame(1, PlatformProduct::query()->ofType(PlatformProductType::Vpn)->count());
-        $this->assertSame(1, PlatformProduct::query()->ofType(PlatformProductType::Proxy)->count());
-        $this->assertSame(1, PlatformProduct::query()->ofType(PlatformProductType::Smtp)->count());
+        $this->assertSame(0, PlatformProduct::query()->ofType(PlatformProductType::Vpn)->count());
+        $this->assertSame(0, PlatformProduct::query()->ofType(PlatformProductType::Proxy)->count());
+        $this->assertSame(0, PlatformProduct::query()->ofType(PlatformProductType::Smtp)->count());
         $this->assertSame(0, PlatformProduct::query()->ofType(PlatformProductType::WebsiteTemplate)->count());
         $this->assertSame(0, PlatformProduct::query()->ofType(PlatformProductType::Vps)->count());
     }

@@ -65,15 +65,41 @@ class PlatformCatalogTrim
                 continue;
             }
 
+            $blockedIds = collect();
+            if (Schema::hasTable('user_tools') && Schema::hasColumn('user_tools', 'platform_product_id')) {
+                $blockedIds = DB::table('user_tools')
+                    ->whereIn('platform_product_id', $productIds)
+                    ->pluck('platform_product_id')
+                    ->unique()
+                    ->values();
+            }
+
+            if ($blockedIds->isNotEmpty()) {
+                DB::table('platform_products')
+                    ->whereIn('id', $blockedIds)
+                    ->update([
+                        'status' => 'draft',
+                        'updated_at' => now(),
+                    ]);
+            }
+
+            $deleteIds = $productIds->diff($blockedIds)->values();
+
+            if ($deleteIds->isEmpty()) {
+                $removed[$typeSlug] = 0;
+
+                continue;
+            }
+
             if (Schema::hasTable('favorites')) {
                 DB::table('favorites')
                     ->where('favoritable_type', PlatformProduct::class)
-                    ->whereIn('favoritable_id', $productIds)
+                    ->whereIn('favoritable_id', $deleteIds)
                     ->delete();
             }
 
             $removed[$typeSlug] = DB::table('platform_products')
-                ->whereIn('id', $productIds)
+                ->whereIn('id', $deleteIds)
                 ->delete();
         }
 
