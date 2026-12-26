@@ -268,6 +268,10 @@ class ServiceController extends Controller
      */
     public function pair(Request $request, string $category, string $service): View|RedirectResponse
     {
+        if ($redirect = $this->redirectLegacyReceipt($category, $service)) {
+            return $redirect;
+        }
+
         // Nested service listing under its category.
         if ($this->browse->isGroup($category) && $this->browse->isType($service)
             && $this->browse->typeBelongsToGroup($service, $category)) {
@@ -287,6 +291,10 @@ class ServiceController extends Controller
      */
     public function nestedShow(string $category, string $service, string $productSlug): View|RedirectResponse
     {
+        if ($service === 'receipt' || $category === 'receipt') {
+            return $this->redirectLegacyReceiptProduct($productSlug);
+        }
+
         if (! $this->browse->isGroup($category) || ! $this->browse->isType($service)
             || ! $this->browse->typeBelongsToGroup($service, $category)) {
             abort(404);
@@ -366,6 +374,13 @@ class ServiceController extends Controller
             return $this->group(request(), $segment);
         }
 
+        if ($segment === 'receipt') {
+            return redirect()->route('services.type', [
+                'category' => 'business-documents',
+                'service' => 'document',
+            ], 301);
+        }
+
         if ($this->browse->isType($segment)) {
             $categorySlug = $this->browse->groupForType($segment);
             if ($categorySlug) {
@@ -389,6 +404,40 @@ class ServiceController extends Controller
         }
 
         abort(404);
+    }
+
+    private function redirectLegacyReceipt(string $category, string $service): ?RedirectResponse
+    {
+        if ($service === 'receipt' && in_array($category, ['business-documents', 'receipt'], true)) {
+            return redirect()->route('services.type', [
+                'category' => 'business-documents',
+                'service' => 'document',
+            ], 301);
+        }
+
+        if ($category === 'receipt') {
+            return $this->redirectLegacyReceiptProduct($service);
+        }
+
+        return null;
+    }
+
+    private function redirectLegacyReceiptProduct(string $productSlug): RedirectResponse
+    {
+        $product = PlatformProduct::query()
+            ->visibleToPublic()
+            ->where('slug', $productSlug)
+            ->with(['productType.serviceCategory'])
+            ->first();
+
+        if ($product) {
+            return redirect()->to($this->browse->productUrl($product), 301);
+        }
+
+        return redirect()->route('services.type', [
+            'category' => 'business-documents',
+            'service' => 'document',
+        ], 301);
     }
 
     private function redirectToCanonicalProduct(PlatformProduct $product): RedirectResponse

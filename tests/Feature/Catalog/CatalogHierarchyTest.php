@@ -95,7 +95,7 @@ class CatalogHierarchyTest extends TestCase
         $this->get(route('services'))
             ->assertOk()
             ->assertSee('Network Services')
-            ->assertSee('Documents & Receipts')
+            ->assertSee('Documents')
             ->assertSee('Browse Categories')
             ->assertDontSee('Residential VPN Demo');
     }

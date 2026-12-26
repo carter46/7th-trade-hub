@@ -52,10 +52,6 @@ class SitemapController extends Controller
         if (Route::has('services.type')) {
             $this->push($urls, route('services.type', [
                 'category' => 'business-documents',
-                'service' => 'receipt',
-            ]), ['priority' => '0.7', 'changefreq' => 'weekly']);
-            $this->push($urls, route('services.type', [
-                'category' => 'business-documents',
                 'service' => 'document',
             ]), ['priority' => '0.7', 'changefreq' => 'weekly']);
         }

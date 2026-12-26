@@ -10,12 +10,12 @@ use Illuminate\Http\RedirectResponse;
 
 class TemplateController extends Controller
 {
-    /** @deprecated Legacy /templates URL — redirects to Receipt service. */
+    /** @deprecated Legacy /templates URL — redirects to the Documents service. */
     public function index(): RedirectResponse
     {
         return redirect()->route('services.type', [
             'category' => 'business-documents',
-            'service' => 'receipt',
+            'service' => 'document',
         ], 301);
     }
 

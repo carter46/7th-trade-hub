@@ -17,7 +17,12 @@ class HomeHeroTest extends TestCase
             ->assertSee('assets/images/homeslider2.jpg', false)
             ->assertSee('assets/images/homeslider3.jpg', false)
             ->assertSee('transition-opacity duration-1000', false)
-            ->assertSee(route('services'), false);
+            ->assertSee(route('services'), false)
+            ->assertSee('id="marketing-services-menu"', false)
+            ->assertSee(route('about'), false)
+            ->assertSee(route('help'), false)
+            ->assertSee('Website Services')
+            ->assertSee('Social Media');
     }
 
     public function test_home_ecosystem_uses_catalog_service_names_not_hardcoded_categories(): void

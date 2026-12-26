@@ -21,7 +21,7 @@
             ],
             [
                 'q' => 'Can I buy domains and business documents here?',
-                'a' => 'Yes. Register .com, .io, and .co domains, and download ready-to-edit receipts and business documents from the Documents & Receipts section.',
+                'a' => 'Yes. Register .com, .io, and .co domains, and download ready-to-edit receipts and business documents from the Documents section.',
             ],
             [
                 'q' => 'What kind of products do you offer?',

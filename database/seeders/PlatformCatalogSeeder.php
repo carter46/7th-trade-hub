@@ -50,18 +50,15 @@ class PlatformCatalogSeeder extends Seeder
                 'Celebrity management website',
                 'Pet website',
             ],
-            PlatformProductType::Receipt->value => [
-                'Invoice & Receipt Set', 'Payment Receipt Template', 'Sales Receipt Pack',
-            ],
             PlatformProductType::Document->value => [
                 'Employment Agreement', 'NDA Bundle', 'Sales Contract Pack',
+                'Invoice & Receipt Set', 'Payment Receipt Template', 'Sales Receipt Pack',
             ],
         ];
 
         $categoryMap = [
             PlatformProductType::WebsitePackage->value => array_fill(0, 9, 'wp-starter'),
-            PlatformProductType::Receipt->value => ['rc-invoice', 'rc-payment', 'rc-sales'],
-            PlatformProductType::Document->value => ['doc-hr', 'doc-legal', 'doc-contract'],
+            PlatformProductType::Document->value => ['doc-hr', 'doc-legal', 'doc-contract', 'rc-invoice', 'rc-payment', 'rc-sales'],
             PlatformProductType::Vpn->value => ['vpn-dedicated'],
             PlatformProductType::VirtualPhone->value => ['phone-us', 'phone-uk', 'phone-us'],
             PlatformProductType::Proxy->value => ['proxy-residential'],

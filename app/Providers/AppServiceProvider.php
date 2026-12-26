@@ -175,6 +175,25 @@ class AppServiceProvider extends ServiceProvider
                 $googleIdentityConfig = [];
             }
 
+            $headerServices = [];
+            try {
+                $headerServices = app(\App\Modules\Catalog\Services\CatalogBrowseService::class)
+                    ->groupCards(app(\App\Modules\Catalog\Services\CatalogContentResolver::class))
+                    ->map(fn (array $card) => [
+                        'label' => $card['label'] ?? $card['slug'],
+                        'href' => $card['href'],
+                    ])
+                    ->all();
+            } catch (\Throwable) {
+                $headerServices = collect(config('catalog.groups', []))
+                    ->map(fn (array $group, string $slug) => [
+                        'label' => $group['label'] ?? $slug,
+                        'href' => route('services.segment', $slug),
+                    ])
+                    ->values()
+                    ->all();
+            }
+
             $view->with([
                 'siteName' => $branding['site_name'],
                 'siteHeading' => $branding['heading'],
@@ -183,6 +202,7 @@ class AppServiceProvider extends ServiceProvider
                 'footer' => $footer,
                 'faviconUrl' => $favicon,
                 'googleIdentityConfig' => $googleIdentityConfig,
+                'headerServices' => $headerServices,
             ]);
         });
     }

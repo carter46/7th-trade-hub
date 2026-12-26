@@ -49,9 +49,36 @@
 
                 <div class="hidden lg:flex items-center space-x-8 text-sm font-medium text-slate-300">
                     <a class="hover:text-accent transition-colors" href="{{ route('home') }}">Home</a>
-                    <a class="hover:text-accent transition-colors" href="{{ route('services') }}">Services</a>
-                    <a class="hover:text-accent transition-colors" href="{{ url('/services/website-services/website_package') }}">Website Services</a>
-                    <a class="hover:text-accent transition-colors" href="{{ url('/services/social-media/social_service') }}">Social Media</a>
+                    <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false" @focusin="open = true" @focusout="if (!$el.contains($event.relatedTarget)) open = false">
+                        <a
+                            class="inline-flex items-center gap-1.5 hover:text-accent transition-colors"
+                            href="{{ route('services') }}"
+                            :aria-expanded="open.toString()"
+                            aria-haspopup="true"
+                            aria-controls="marketing-services-menu"
+                        >
+                            Services
+                            <x-ui.icon name="chevron-down" class="w-4 h-4" />
+                        </a>
+                        <div
+                            id="marketing-services-menu"
+                            class="absolute left-0 top-full z-50 pt-3"
+                            x-show="open"
+                            x-cloak
+                            x-transition:enter="transition ease-out duration-150"
+                            x-transition:enter-start="opacity-0 translate-y-1"
+                            x-transition:enter-end="opacity-100 translate-y-0"
+                            x-transition:leave="transition ease-in duration-100"
+                            x-transition:leave-start="opacity-100 translate-y-0"
+                            x-transition:leave-end="opacity-0 translate-y-1"
+                        >
+                            <div class="min-w-[220px] rounded-xl border border-white/10 bg-elevated py-2 shadow-2xl">
+                                @foreach (($headerServices ?? []) as $service)
+                                    <a class="block px-4 py-2.5 text-sm text-slate-200 hover:bg-white/5 hover:text-accent transition-colors" href="{{ $service['href'] }}">{{ $service['label'] }}</a>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
                     <a class="hover:text-accent transition-colors" href="{{ route('about') }}">About</a>
                     <a class="hover:text-accent transition-colors" href="{{ route('help') }}">Help</a>
                 </div>
@@ -126,11 +153,28 @@
                     </button>
                 </div>
 
-                <nav class="flex flex-col p-4 gap-1">
+                <nav class="flex flex-col p-4 gap-1" x-data="{ servicesOpen: false }">
                     <a class="px-4 py-3 rounded-xl text-sm font-medium text-slate-200 hover:bg-primary/15 hover:text-accent transition-colors" href="{{ route('home') }}" @click="close()">Home</a>
-                    <a class="px-4 py-3 rounded-xl text-sm font-medium text-slate-200 hover:bg-primary/15 hover:text-accent transition-colors" href="{{ route('services') }}" @click="close()">Services</a>
-                    <a class="px-4 py-3 rounded-xl text-sm font-medium text-slate-200 hover:bg-primary/15 hover:text-accent transition-colors" href="{{ url('/services/website-services/website_package') }}" @click="close()">Website Services</a>
-                    <a class="px-4 py-3 rounded-xl text-sm font-medium text-slate-200 hover:bg-primary/15 hover:text-accent transition-colors" href="{{ url('/services/social-media/social_service') }}" @click="close()">Social Media</a>
+                    <div>
+                        <div class="flex items-center gap-1">
+                            <a class="flex-1 px-4 py-3 rounded-xl text-sm font-medium text-slate-200 hover:bg-primary/15 hover:text-accent transition-colors" href="{{ route('services') }}" @click="close()">Services</a>
+                            <button
+                                type="button"
+                                class="p-2 rounded-xl text-slate-300 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+                                @click="servicesOpen = !servicesOpen"
+                                :aria-expanded="servicesOpen.toString()"
+                                aria-controls="marketing-mobile-services"
+                                aria-label="Show service types"
+                            >
+                                <x-ui.icon name="chevron-down" class="w-5 h-5 transition-transform" x-bind:class="servicesOpen ? 'rotate-180' : ''" />
+                            </button>
+                        </div>
+                        <div id="marketing-mobile-services" class="mt-1 ml-3 flex flex-col gap-1 border-l border-white/10 pl-3" x-show="servicesOpen" x-cloak>
+                            @foreach (($headerServices ?? []) as $service)
+                                <a class="px-3 py-2 rounded-xl text-sm text-slate-300 hover:bg-primary/15 hover:text-accent transition-colors" href="{{ $service['href'] }}" @click="close()">{{ $service['label'] }}</a>
+                            @endforeach
+                        </div>
+                    </div>
                     <a class="px-4 py-3 rounded-xl text-sm font-medium text-slate-200 hover:bg-primary/15 hover:text-accent transition-colors" href="{{ route('about') }}" @click="close()">About</a>
                     <a class="px-4 py-3 rounded-xl text-sm font-medium text-slate-200 hover:bg-primary/15 hover:text-accent transition-colors" href="{{ route('help') }}" @click="close()">Help</a>
 

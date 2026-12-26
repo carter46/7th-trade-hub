@@ -77,6 +77,13 @@ class DiscoverServicesController extends Controller
             return redirect()->route('dashboard.services', status: 301);
         }
 
+        if ($segment === 'receipt' || $request->string('type')->toString() === 'receipt') {
+            return redirect()->route('dashboard.services.browse', [
+                'segment' => 'business-documents',
+                'type' => 'document',
+            ], 301);
+        }
+
         if ($this->browse->isGroup($segment)) {
             $category = $this->browse->usesDbHierarchy()
                 ? $this->browse->findServiceCategory($segment)

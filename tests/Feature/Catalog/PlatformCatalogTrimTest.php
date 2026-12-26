@@ -169,8 +169,8 @@ class PlatformCatalogTrimTest extends TestCase
 
         $this->assertSame(1, PlatformProduct::query()->ofType(PlatformProductType::Email)->count());
         $this->assertSame(3, PlatformProduct::query()->ofType(PlatformProductType::VirtualPhone)->count());
-        $this->assertSame(3, PlatformProduct::query()->ofType(PlatformProductType::Receipt)->count());
-        $this->assertSame(3, PlatformProduct::query()->ofType(PlatformProductType::Document)->count());
+        $this->assertSame(0, PlatformProduct::query()->ofType(PlatformProductType::Receipt)->count());
+        $this->assertSame(6, PlatformProduct::query()->ofType(PlatformProductType::Document)->count());
     }
 
     public function test_retires_disallowed_social_media_products(): void

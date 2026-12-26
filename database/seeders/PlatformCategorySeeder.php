@@ -23,12 +23,10 @@ class PlatformCategorySeeder extends Seeder
                 ['name' => 'Business Sites', 'slug' => 'wp-business'],
                 ['name' => 'E-commerce Sites', 'slug' => 'wp-ecommerce'],
             ],
-            PlatformProductType::Receipt->value => [
+            PlatformProductType::Document->value => [
                 ['name' => 'Invoice', 'slug' => 'rc-invoice'],
                 ['name' => 'Payment', 'slug' => 'rc-payment'],
                 ['name' => 'Sales', 'slug' => 'rc-sales'],
-            ],
-            PlatformProductType::Document->value => [
                 ['name' => 'HR', 'slug' => 'doc-hr'],
                 ['name' => 'Legal', 'slug' => 'doc-legal'],
                 ['name' => 'Contracts', 'slug' => 'doc-contract'],

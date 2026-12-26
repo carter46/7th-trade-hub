@@ -10,6 +10,7 @@ return [
         'website_template',
         'vps',
         'document_template',
+        'receipt',
     ],
 
     'domain' => [
@@ -44,15 +45,14 @@ return [
         'sms-ready-number',
     ],
     'document_template' => [],
-    'receipt' => [
-        'invoice-receipt-set',
-        'payment-receipt-template',
-        'sales-receipt-pack',
-    ],
+    'receipt' => [],
     'document' => [
         'employment-agreement',
         'nda-bundle',
         'sales-contract-pack',
+        'invoice-receipt-set',
+        'payment-receipt-template',
+        'sales-receipt-pack',
     ],
     'social_service' => [
         'instagram-growth-pack',

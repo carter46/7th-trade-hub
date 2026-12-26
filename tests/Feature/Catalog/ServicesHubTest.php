@@ -57,7 +57,7 @@ class ServicesHubTest extends TestCase
             ->assertOk()
             ->assertSee('Network Services')
             ->assertSee('Social Media')
-            ->assertSee('Documents & Receipts')
+            ->assertSee('Documents')
             ->assertSee('Browse Categories')
             ->assertSee('assets/images/services_1.jpg', false)
             ->assertSee('assets/images/Network Services_1.jpg', false)
