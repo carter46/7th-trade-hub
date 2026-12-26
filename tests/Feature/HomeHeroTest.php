@@ -22,7 +22,41 @@ class HomeHeroTest extends TestCase
             ->assertSee(route('about'), false)
             ->assertSee(route('help'), false)
             ->assertSee('Website Services')
-            ->assertSee('Social Media');
+            ->assertSee('Social Media')
+            ->assertSee('Scripts, templates, and custom websites.');
+    }
+
+    public function test_website_service_explanation_replaces_legacy_catalog_copy(): void
+    {
+        \Illuminate\Support\Facades\Artisan::call('catalog:backfill-hierarchy');
+
+        \App\Models\ServiceCategory::query()->where('slug', 'website-services')->update([
+            'short_description' => 'Online banking, Consignment website, broker and more',
+            'hero_subtitle' => 'Online banking, Consignment website, broker and more',
+        ]);
+        \App\Models\ProductType::query()->where('slug', 'website_package')->update([
+            'short_description' => 'All types of hosted websites and landing pages',
+            'hero_subtitle' => 'All types of hosted websites and landing pages',
+        ]);
+
+        $migration = require database_path('migrations/2026_12_26_220000_update_website_service_explanations.php');
+        $migration->up();
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Scripts, templates, and custom websites.')
+            ->assertDontSee('Online banking, Consignment website, broker and more');
+
+        $this->get(route('services'))
+            ->assertOk()
+            ->assertSee('Scripts, templates, and custom websites.')
+            ->assertDontSee('Online banking, Consignment website, broker and more');
+
+        $this->get(route('services.segment', 'website-services'))
+            ->assertOk()
+            ->assertSee('Scripts, templates, and custom websites.')
+            ->assertDontSee('Online banking, Consignment website, broker and more')
+            ->assertDontSee('All types of hosted websites and landing pages');
     }
 
     public function test_home_ecosystem_uses_catalog_service_names_not_hardcoded_categories(): void
@@ -36,8 +70,8 @@ class HomeHeroTest extends TestCase
         $response->assertOk()
             ->assertDontSee('Crypto Cash Exchange', false)
             ->assertDontSee('Marketplace', false)
-            ->assertSee('Website Packages', false)
-            ->assertSee('Scripts, templates, and custom websites with demos and support windows.', false)
+            ->assertSee('Website Services', false)
+            ->assertSee('Scripts, templates, and custom websites.', false)
             ->assertDontSee('Website Listings', false)
             ->assertDontSee('Buy or sell websites with escrow to protect both sides.', false);
 
@@ -53,19 +87,19 @@ class HomeHeroTest extends TestCase
         $this->seed(\Database\Seeders\PlatformCatalogSeeder::class);
         \Illuminate\Support\Facades\Artisan::call('catalog:backfill-hierarchy');
 
-        $phone = \App\Models\ProductType::query()->where('slug', 'virtual_phone')->firstOrFail();
-        $email = \App\Models\ProductType::query()->where('slug', 'email')->firstOrFail();
+        $communication = \App\Models\ServiceCategory::query()->where('slug', 'communication')->firstOrFail();
+        $website = \App\Models\ServiceCategory::query()->where('slug', 'website-services')->firstOrFail();
 
-        $phone->forceFill(['sort_order' => 20])->save();
-        $email->forceFill(['sort_order' => 2])->save();
+        $communication->forceFill(['sort_order' => 1])->save();
+        $website->forceFill(['sort_order' => 2])->save();
 
         $html = $this->get(route('home'))->assertOk()->getContent();
 
         $this->assertStringNotContainsString('Network Services', $html);
         $this->assertStringNotContainsString('VPN', $html);
         $this->assertLessThan(
-            strpos($html, 'Virtual Phone'),
-            strpos($html, 'Email Services')
+            strpos($html, 'Website Services'),
+            strpos($html, 'Communication')
         );
         $this->assertStringNotContainsString('Crypto Cash Exchange', $html);
     }

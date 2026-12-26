@@ -109,34 +109,6 @@ class ServiceController extends Controller
             $categoryId = null;
         }
 
-        // Prefer service cards over a flat product grid when no filters (including single-service groups).
-        if ($this->browse->usesDbHierarchy() && $typeFilter === '' && $q === '' && ! $categoryId) {
-            $serviceCategory = $this->browse->findServiceCategory($group);
-            $typeCards = $this->browse->serviceCardsForCategory(
-                $serviceCategory->load([
-                    'services.cardMedia.variants',
-                    'services.bannerMedia.variants',
-                    'services.serviceCategory.cardMedia.variants',
-                    'services.serviceCategory.bannerMedia.variants',
-                ]),
-                $this->content,
-            );
-
-            return view('pages.services-group', [
-                'groupSlug' => $group,
-                'content' => $resolved,
-                'typeKeys' => $typeKeys,
-                'typeCards' => $typeCards,
-                'categories' => $categories,
-                'products' => null,
-                'filters' => [
-                    'q' => $q,
-                    'category' => null,
-                    'type' => null,
-                ],
-            ]);
-        }
-
         $products = PlatformProduct::query()
             ->visibleToPublic()
             ->ofTypeMany($activeTypes)
@@ -286,13 +258,23 @@ class ServiceController extends Controller
             return $redirect;
         }
 
-        // Nested service listing under its category.
+        // Legacy middle listing: /services/{category}/{internal-type} → service page.
         if ($this->browse->isGroup($category) && $this->browse->isType($service)
             && $this->browse->typeBelongsToGroup($service, $category)) {
-            return $this->type($request, $service, $category);
+            return redirect()->route('services.segment', $category, 301);
         }
 
-        // Legacy (and still valid) product detail: first segment is the service/type slug.
+        // Canonical product detail: /services/{category}/{productSlug}.
+        if ($this->browse->isGroup($category)) {
+            $product = $this->publicProductInCategory($category, $service);
+            if ($product) {
+                return $this->show((string) $product->typeSlug(), $service);
+            }
+
+            abort(404);
+        }
+
+        // Legacy product detail: first segment is the internal type slug.
         if ($this->browse->isType($category)) {
             return $this->show($category, $service);
         }
@@ -313,12 +295,21 @@ class ServiceController extends Controller
             return $this->redirectLegacyReceiptProduct($productSlug);
         }
 
-        if (! $this->browse->isGroup($category) || ! $this->browse->isType($service)
-            || ! $this->browse->typeBelongsToGroup($service, $category)) {
-            abort(404);
+        $product = PlatformProduct::query()
+            ->visibleToPublic()
+            ->where('slug', $productSlug)
+            ->with(['productType.serviceCategory'])
+            ->first();
+
+        if ($product) {
+            return $this->redirectToCanonicalProduct($product);
         }
 
-        return $this->show($service, $productSlug);
+        if ($this->browse->isGroup($category)) {
+            return redirect()->route('services.segment', $category, 301);
+        }
+
+        abort(404);
     }
 
     public function show(string $type, string $productSlug): View|RedirectResponse
@@ -352,9 +343,11 @@ class ServiceController extends Controller
         $groupSlug = $product->productType?->serviceCategory?->slug
             ?? $this->browse->groupForType($typeSlug);
 
-        // Prefer nested canonical product URL when category is known.
         $request = request();
-        if ($groupSlug && ! $request->routeIs('services.nested.show')) {
+        $canonicalPath = $groupSlug
+            ? 'services/'.$groupSlug.'/'.$product->slug
+            : 'services/'.$typeSlug.'/'.$product->slug;
+        if (trim($request->path(), '/') !== $canonicalPath) {
             return redirect()->to($this->browse->productUrl($product), 301);
         }
 
@@ -393,19 +386,13 @@ class ServiceController extends Controller
         }
 
         if ($segment === 'receipt') {
-            return redirect()->route('services.type', [
-                'category' => 'business-documents',
-                'service' => 'document',
-            ], 301);
+            return redirect()->route('services.segment', 'business-documents', 301);
         }
 
         if ($this->browse->isType($segment)) {
             $categorySlug = $this->browse->groupForType($segment);
             if ($categorySlug) {
-                return redirect()->route('services.type', [
-                    'category' => $categorySlug,
-                    'service' => $segment,
-                ], 301);
+                return redirect()->route('services.segment', $categorySlug, 301);
             }
 
             return $this->type(request(), $segment);
@@ -432,10 +419,7 @@ class ServiceController extends Controller
     private function redirectLegacyReceipt(string $category, string $service): ?RedirectResponse
     {
         if ($service === 'receipt' && in_array($category, ['business-documents', 'receipt'], true)) {
-            return redirect()->route('services.type', [
-                'category' => 'business-documents',
-                'service' => 'document',
-            ], 301);
+            return redirect()->route('services.segment', 'business-documents', 301);
         }
 
         if ($category === 'receipt') {
@@ -457,10 +441,17 @@ class ServiceController extends Controller
             return redirect()->to($this->browse->productUrl($product), 301);
         }
 
-        return redirect()->route('services.type', [
-            'category' => 'business-documents',
-            'service' => 'document',
-        ], 301);
+        return redirect()->route('services.segment', 'business-documents', 301);
+    }
+
+    private function publicProductInCategory(string $category, string $slug): ?PlatformProduct
+    {
+        return PlatformProduct::query()
+            ->visibleToPublic()
+            ->where('slug', $slug)
+            ->whereHas('productType.serviceCategory', fn ($q) => $q->where('slug', $category)->system()->active())
+            ->with(['productType.serviceCategory'])
+            ->first();
     }
 
     private function redirectToCanonicalProduct(PlatformProduct $product): RedirectResponse

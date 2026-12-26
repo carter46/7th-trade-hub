@@ -398,20 +398,12 @@ class FixedPlatformCatalogLockTest extends TestCase
         $category = ServiceCategory::query()->where('key', 'communication')->firstOrFail();
         $product = PlatformProduct::query()->where('slug', 'business-email-lock-test')->firstOrFail();
 
-        $this->get(route('services.nested.show', [
-            'category' => 'communication',
-            'service' => 'email',
-            'productSlug' => $product->slug,
-        ]))->assertOk();
+        $this->get('/services/communication/'.$product->slug)->assertOk();
 
         $category->update(['is_active' => false]);
 
         $this->get(route('services.segment', 'communication'))->assertNotFound();
-        $this->get(route('services.nested.show', [
-            'category' => 'communication',
-            'service' => 'email',
-            'productSlug' => $product->slug,
-        ]))->assertNotFound();
+        $this->get('/services/communication/'.$product->slug)->assertNotFound();
     }
 
     public function test_inactive_service_hides_products_while_category_stays_active(): void
@@ -423,10 +415,8 @@ class FixedPlatformCatalogLockTest extends TestCase
         $service->update(['is_active' => false]);
 
         $this->get(route('services.segment', 'communication'))->assertOk();
-        $this->get(route('services.type', [
-            'category' => 'communication',
-            'service' => 'email',
-        ]))->assertNotFound();
+        $this->get('/services/communication/email')->assertNotFound();
+        $this->get('/services/communication/'.$product->slug)->assertNotFound();
         $this->get(route('services.show', [
             'type' => 'email',
             'productSlug' => $product->slug,
@@ -480,11 +470,7 @@ class FixedPlatformCatalogLockTest extends TestCase
         ]))->assertNotFound();
 
         $product->update(['status' => PlatformProductStatus::Published]);
-        $this->get(route('services.nested.show', [
-            'category' => 'communication',
-            'service' => 'email',
-            'productSlug' => $product->slug,
-        ]))->assertOk();
+        $this->get('/services/communication/'.$product->slug)->assertOk();
     }
 
     public function test_backfill_preserves_category_and_service_cms_names(): void

@@ -78,10 +78,7 @@ class DiscoverServicesController extends Controller
         }
 
         if ($segment === 'receipt' || $request->string('type')->toString() === 'receipt') {
-            return redirect()->route('dashboard.services.browse', [
-                'segment' => 'business-documents',
-                'type' => 'document',
-            ], 301);
+            return redirect()->route('dashboard.services.browse', 'business-documents', 301);
         }
 
         if ($this->browse->isGroup($segment)) {
@@ -97,47 +94,17 @@ class DiscoverServicesController extends Controller
 
             $typeFilter = $request->string('type')->toString();
             if ($typeFilter !== '' && in_array($typeFilter, $typeKeys, true)) {
-                return $this->browseType($request, $typeFilter, $segment, $resolved);
+                return $this->browseProducts($request, $typeKeys, $segment, $resolved, $typeFilter);
             }
 
-            if ($category && $typeFilter === '' && $request->string('q')->toString() === '') {
-                $typeCards = $this->browse->serviceCardsForCategory(
-                    $category->load([
-                        'services.cardMedia.variants',
-                        'services.bannerMedia.variants',
-                        'services.serviceCategory.cardMedia.variants',
-                        'services.serviceCategory.bannerMedia.variants',
-                    ]),
-                    $this->content,
-                )
-                    ->map(function (array $card) use ($segment) {
-                        $card['href'] = route('dashboard.services.browse', [
-                            'segment' => $segment,
-                            'type' => $card['slug'],
-                        ]);
-
-                        return $card;
-                    });
-
-                $this->activity->record($user->id, 'viewed', null, 'services.browse.'.$segment);
-
-                return view('dashboard.user.discover.services-browse', [
-                    'segment' => $segment,
-                    'title' => $resolved['label'] ?? $segment,
-                    'subtitle' => $resolved['short_description'] ?? null,
-                    'typeCards' => $typeCards,
-                    'products' => null,
-                    'filters' => ['q' => '', 'type' => null],
-                    'typeKeys' => $typeKeys,
-                    'wallet' => $user->wallet,
-                ]);
-            }
-
-            return $this->browseProducts($request, $typeKeys, $segment, $resolved, $typeFilter !== '' ? $typeFilter : null);
+            return $this->browseProducts($request, $typeKeys, $segment, $resolved, null);
         }
 
         if ($this->browse->isType($segment)) {
             $groupSlug = $this->browse->groupForType($segment);
+            if ($groupSlug) {
+                return redirect()->route('dashboard.services.browse', $groupSlug, 301);
+            }
 
             return $this->browseType($request, $segment, $groupSlug, $this->content->forType($segment));
         }

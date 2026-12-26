@@ -107,7 +107,7 @@ class CatalogHierarchyTest extends TestCase
             ->assertDontSee('Business Email Demo');
     }
 
-    public function test_group_page_lists_services(): void
+    public function test_group_page_lists_products(): void
     {
         $this->seedEmailProduct();
 
@@ -118,7 +118,7 @@ class CatalogHierarchyTest extends TestCase
         $this->get(route('services.segment', 'communication'))
             ->assertOk()
             ->assertSee('Communication')
-            ->assertSee('Email')
+            ->assertSee('Business Email Demo')
             ->assertDontSee('VPN');
     }
 
@@ -131,9 +131,12 @@ class CatalogHierarchyTest extends TestCase
             ->assertRedirect(route('services'));
 
         $this->get(route('services.segment', 'email'))
-            ->assertRedirect('/services/communication/email');
+            ->assertRedirect('/services/communication');
 
-        $this->get(route('services.type', ['category' => 'communication', 'service' => 'email']))
+        $this->get('/services/communication/email')
+            ->assertRedirect('/services/communication');
+
+        $this->get(route('services.segment', 'communication'))
             ->assertOk()
             ->assertSee('Business Email Demo');
     }
@@ -181,14 +184,39 @@ class CatalogHierarchyTest extends TestCase
             'fulfillment_mode' => 'manual',
         ]);
 
+        $communication = ServiceCategory::query()->where('key', 'communication')->firstOrFail();
+        $website = ServiceCategory::query()->where('key', 'website')->firstOrFail();
+        $websiteService = ProductType::query()->where('slug', 'website_package')->firstOrFail();
+
+        $this->forceCreatePlatformProduct([
+            'product_type_id' => $websiteService->id,
+            'product_type' => PlatformProductType::WebsitePackage,
+            'title' => 'Website Only Product',
+            'slug' => 'website-only-filter',
+            'status' => PlatformProductStatus::Published,
+            'base_price' => 20000,
+            'provider' => 'manual',
+            'fulfillment_mode' => 'manual',
+        ]);
+
         $this->actingAs($admin)
             ->get(route('admin.platform-products', [
-                'service' => $email->product_type_id,
+                'category' => $communication->id,
                 'status' => 'published',
             ]))
             ->assertOk()
             ->assertSee('Business Email Demo')
-            ->assertDontSee('Phone Only Product');
+            ->assertDontSee('Website Only Product')
+            ->assertSee('All services');
+
+        $this->actingAs($admin)
+            ->get(route('admin.platform-products', [
+                'category' => $website->id,
+                'status' => 'published',
+            ]))
+            ->assertOk()
+            ->assertSee('Website Only Product')
+            ->assertDontSee('Business Email Demo');
     }
 
     public function test_legacy_platform_categories_redirect(): void

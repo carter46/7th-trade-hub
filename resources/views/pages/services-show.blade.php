@@ -11,18 +11,6 @@
     if (! empty($groupSlug) && ! empty($groupContent)) {
         $crumbs[] = ['label' => $groupContent['label'], 'href' => route('services.segment', $groupSlug)];
     }
-    if (! empty($typeKey) && ! empty($typeContent)) {
-        $typeLabel = $typeContent['label'] ?? $product->product_type?->label() ?? $typeKey;
-        $lastGroup = $groupContent['label'] ?? null;
-        if ($typeLabel !== $lastGroup) {
-            $crumbs[] = [
-                'label' => $typeLabel,
-                'href' => $groupSlug
-                    ? route('services.type', ['category' => $groupSlug, 'service' => $typeKey])
-                    : route('services.segment', $typeKey),
-            ];
-        }
-    }
     $crumbs[] = ['label' => $product->title];
 
     $heroUrl = $product->heroMedia?->url('medium') ?? ($product->hero_image ? asset($product->hero_image) : null);
@@ -140,10 +128,7 @@
             <div class="flex flex-col gap-4 sm:gap-5 lg:pt-1">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-primary mb-2">
-                        {{ $product->product_type->label() }}
-                        @if($product->productType)
-                            <span class="text-slate-400 font-normal">· {{ $product->productType->name }}</span>
-                        @endif
+                        {{ $groupContent['label'] ?? ($product->productType?->serviceCategory?->name ?? $product->product_type->label()) }}
                     </p>
                     <h1 class="font-display text-xl sm:text-3xl lg:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
                         {{ $product->title }}

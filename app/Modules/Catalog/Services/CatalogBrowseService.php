@@ -132,15 +132,12 @@ class CatalogBrowseService
         return $this->groupForType($type) === $group;
     }
 
-    /** Canonical public URL for a service (product type) listing. */
+    /** Canonical public URL for a service listing. */
     public function serviceListingUrl(string $serviceSlug, ?string $categorySlug = null): string
     {
-        $categorySlug ??= $this->groupForType($serviceSlug);
+        $categorySlug ??= $this->groupForType($serviceSlug) ?? ($this->isGroup($serviceSlug) ? $serviceSlug : null);
         if ($categorySlug) {
-            return route('services.type', [
-                'category' => $categorySlug,
-                'service' => $serviceSlug,
-            ]);
+            return route('services.segment', $categorySlug);
         }
 
         return route('services.segment', $serviceSlug);
@@ -156,10 +153,9 @@ class CatalogBrowseService
         $categorySlug ??= $this->groupForType($typeSlug);
 
         if ($categorySlug) {
-            return route('services.nested.show', [
+            return route('services.type', [
                 'category' => $categorySlug,
-                'service' => $typeSlug,
-                'productSlug' => $product->slug,
+                'service' => $product->slug,
             ]);
         }
 
@@ -387,11 +383,11 @@ class CatalogBrowseService
     {
         $items = [];
 
-        foreach ($this->homeCatalogServiceCards($content) as $card) {
+        foreach ($this->groupCards($content) as $card) {
             $items[] = [
-                'icon' => $card['icon'],
-                'title' => $card['title'],
-                'body' => $card['body'],
+                'icon' => $card['icon'] ?? 'grid',
+                'title' => $card['label'] ?? $card['slug'],
+                'body' => $card['short_description'] ?? '',
                 'href' => $card['href'],
             ];
         }

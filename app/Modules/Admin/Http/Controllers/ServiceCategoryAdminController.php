@@ -24,7 +24,7 @@ class ServiceCategoryAdminController extends Controller
         $categories = ServiceCategory::query()
             ->system()
             ->with(['cardMedia.variants', 'bannerMedia.variants'])
-            ->withCount('services')
+            ->withCount('products')
             ->orderBy('sort_order')
             ->orderBy('name')
             ->paginate(20);

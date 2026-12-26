@@ -35,17 +35,9 @@
                     </div>
                     <div class="min-w-[10rem]">
                         <x-dashboard.select name="category">
-                            <option value="">All categories</option>
+                            <option value="">All services</option>
                             @foreach($serviceCategories as $category)
                                 <option value="{{ $category->id }}" @selected((string) ($filters['category'] ?? '') === (string) $category->id)>{{ $category->name }}</option>
-                            @endforeach
-                        </x-dashboard.select>
-                    </div>
-                    <div class="min-w-[10rem]">
-                        <x-dashboard.select name="service">
-                            <option value="">All services</option>
-                            @foreach($services as $service)
-                                <option value="{{ $service->id }}" @selected((string) ($filters['service'] ?? '') === (string) $service->id)>{{ $service->name }}</option>
                             @endforeach
                         </x-dashboard.select>
                     </div>
@@ -99,7 +91,7 @@
                         </p>
                     </div>
                 </x-dashboard.td>
-                <x-dashboard.td>{{ $product->productType?->name ?? ($product->product_type?->label() ?? 'N/A') }}</x-dashboard.td>
+                <x-dashboard.td>{{ $product->productType?->serviceCategory?->name ?? 'N/A' }}</x-dashboard.td>
                 <x-dashboard.td>{{ $product->sort_order }}</x-dashboard.td>
                 <x-dashboard.td>
                     <x-dashboard.badge :status="$product->status->value === 'published' ? 'success' : 'neutral'">

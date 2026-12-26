@@ -19,7 +19,7 @@ class SitemapController extends Controller
 
     public function index(): Response
     {
-        $urls = Cache::remember('sitemap.xml.v2', now()->addHour(), fn () => $this->buildUrls());
+        $urls = Cache::remember('sitemap.xml.v3', now()->addHour(), fn () => $this->buildUrls());
 
         return response()
             ->view('sitemap', ['urls' => $urls])
@@ -49,13 +49,6 @@ class SitemapController extends Controller
             }
         }
 
-        if (Route::has('services.type')) {
-            $this->push($urls, route('services.type', [
-                'category' => 'business-documents',
-                'service' => 'document',
-            ]), ['priority' => '0.7', 'changefreq' => 'weekly']);
-        }
-
         $this->push($urls, route('legal', ['doc' => 'terms']), ['priority' => '0.3', 'changefreq' => 'yearly']);
         $this->push($urls, route('legal', ['doc' => 'privacy']), ['priority' => '0.3', 'changefreq' => 'yearly']);
 
@@ -74,13 +67,6 @@ class SitemapController extends Controller
             foreach ($this->browse->groupSlugs() as $groupSlug) {
                 $this->push($urls, route('services.segment', $groupSlug), [
                     'priority' => '0.7',
-                    'changefreq' => 'weekly',
-                ]);
-            }
-
-            foreach ($this->browse->typeKeys() as $typeKey) {
-                $this->push($urls, route('services.segment', $typeKey), [
-                    'priority' => '0.65',
                     'changefreq' => 'weekly',
                 ]);
             }

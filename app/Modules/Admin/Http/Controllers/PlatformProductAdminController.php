@@ -7,7 +7,6 @@ use App\Enums\PlatformProductType;
 use App\Http\Controllers\Controller;
 use App\Models\PlatformProduct;
 use App\Models\PlatformProductVariant;
-use App\Models\ProductType;
 use App\Models\ServiceCategory;
 use App\Services\Domains\DomainCommerceModeResolver;
 use App\Services\Domains\DomainManualTldPriceService;
@@ -48,11 +47,10 @@ class PlatformProductAdminController extends Controller
                 });
             })
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->get('status')))
-            ->when($request->filled('service'), fn ($q) => $q->where('product_type_id', $request->integer('service')))
             ->when($request->filled('category'), function ($q) use ($request) {
                 $q->whereHas('productType', fn ($inner) => $inner->where('service_category_id', $request->integer('category')));
             })
-            ->when($request->filled('type') && ! $request->filled('service'), function ($q) use ($request) {
+            ->when($request->filled('type'), function ($q) use ($request) {
                 $q->ofType($request->string('type')->toString());
             })
             ->when($request->filled('featured'), function ($q) use ($request) {
@@ -71,17 +69,10 @@ class PlatformProductAdminController extends Controller
             'products' => $products,
             'types' => PlatformProductType::cases(),
             'serviceCategories' => ServiceCategory::query()->system()->orderBy('sort_order')->orderBy('name')->get(),
-            'services' => ProductType::query()
-                ->with('serviceCategory')
-                ->whereHas('serviceCategory', fn ($q) => $q->system())
-                ->orderBy('sort_order')
-                ->orderBy('name')
-                ->get(),
             'filters' => [
                 'q' => $request->string('q')->toString(),
                 'status' => $request->get('status'),
                 'category' => $request->get('category'),
-                'service' => $request->get('service'),
                 'type' => $request->get('type'),
                 'featured' => $request->get('featured'),
             ],

@@ -1,6 +1,6 @@
 @extends('layouts.dashboard-admin')
 
-@section('title', 'Edit Service Category')
+@section('title', 'Edit Service')
 
 @section('content')
 @php
@@ -10,12 +10,12 @@
         : null;
 @endphp
 <x-layout.page
-    title="Edit Service Category"
+    title="Edit Service"
     subtitle="Public name, image, page copy, position, and visibility."
     width="full"
     :breadcrumb="[
         ['Admin', route('admin')],
-        ['Service Categories', route('admin.service-categories')],
+        ['Services', route('admin.service-categories')],
         ['Edit', null],
     ]"
 >
@@ -32,7 +32,7 @@
             <x-dashboard.media-picker
                 name="card_media_id"
                 label="Image"
-                hint="Used for category banners, cards, and thumbnails on the public site."
+                hint="Used for service banners, cards, and thumbnails on the public site."
                 preview="wide"
                 :value="$cardId"
                 :preview-url="$cardPreview"
@@ -47,7 +47,7 @@
                 :value="old('sort_order', $category->sort_order)"
                 required
             />
-            <p class="text-xs text-text-muted">Position among all platform categories (1–{{ $siblingMax }}). Neighbors shift automatically.</p>
+            <p class="text-xs text-text-muted">Position among all platform services (1–{{ $siblingMax }}). Neighbors shift automatically.</p>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $category->is_active))> Active</label>
             <div class="flex flex-wrap gap-2 pt-2">
                 <x-dashboard.button type="submit" variant="primary" x-bind:disabled="submitting">Save</x-dashboard.button>

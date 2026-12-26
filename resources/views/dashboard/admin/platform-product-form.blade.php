@@ -75,8 +75,7 @@
             @method('PUT')
 
             <p class="text-xs text-text-muted">
-                Service: {{ $product->productType?->name ?? 'N/A' }}
-                · Category: {{ $product->productType?->serviceCategory?->name ?? 'N/A' }}
+                Service: {{ $product->productType?->serviceCategory?->name ?? 'N/A' }}
                 · Slug frozen: <span class="font-mono">{{ $product->slug }}</span>
             </p>
 

@@ -206,15 +206,14 @@ class MarketplaceRemovalTest extends TestCase
         ]);
 
         $this->get(route('website-listings'))->assertOk()->assertSee('Corporate Starter Site');
-        $canonical = route('services.nested.show', [
+        $canonical = route('services.type', [
             'category' => 'website-services',
-            'service' => 'website_package',
-            'productSlug' => $product->slug,
+            'service' => $product->slug,
         ]);
         $this->get(route('website-listings.show', $product->slug))->assertRedirect($canonical);
         $this->get($canonical)->assertOk()->assertSee('Corporate Starter Site');
 
-        Cache::forget('sitemap.xml.v2');
+        Cache::forget('sitemap.xml.v3');
         $this->get(route('sitemap'))->assertOk()->assertSee(route('website-listings'), false);
     }
 

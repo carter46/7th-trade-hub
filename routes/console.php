@@ -31,7 +31,7 @@ $scheduleCommand('users:purge-anonymized', 'users:purge-anonymized')->hourly();
 $scheduleCommand('site-integrations:expire-user-tools', 'site-integrations:expire-user-tools')->everyFiveMinutes();
 
 Schedule::call(function () {
-    \Illuminate\Support\Facades\Cache::forget('sitemap.xml.v2');
+    \Illuminate\Support\Facades\Cache::forget('sitemap.xml.v3');
 })->dailyAt('02:30')->name('refresh-sitemap-cache');
 
 // Uncomment when mysqldump is available on the server (e.g. via cPanel cron + SSH):

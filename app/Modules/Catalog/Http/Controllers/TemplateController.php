@@ -13,10 +13,7 @@ class TemplateController extends Controller
     /** @deprecated Legacy /templates URL — redirects to the Documents service. */
     public function index(): RedirectResponse
     {
-        return redirect()->route('services.type', [
-            'category' => 'business-documents',
-            'service' => 'document',
-        ], 301);
+        return redirect()->route('services.segment', 'business-documents', 301);
     }
 
     /** @deprecated Legacy /templates/{slug} — redirects to canonical product URL. */

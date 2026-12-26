@@ -67,17 +67,19 @@ class ServicesHubTest extends TestCase
             ->assertSee('assets/images/Business_Documents.jpg', false)
             ->assertDontSee('Network Services')
             ->assertDontSee('Trust & Escrow')
-            ->assertDontSee('Business Email Demo');
+            ->assertDontSee('Business Email Demo')
+            ->assertSee('Scripts, templates, and custom websites.')
+            ->assertDontSee('Online banking, Consignment website, broker and more');
     }
 
-    public function test_group_page_shows_type_cards(): void
+    public function test_group_page_lists_products(): void
     {
         $this->seedEmailProduct();
 
         $this->get(route('services.segment', 'communication'))
             ->assertOk()
             ->assertSee('Communication')
-            ->assertSee('Email');
+            ->assertSee('Business Email Demo');
     }
 
     public function test_type_page_shows_featured_and_products(): void
@@ -85,9 +87,12 @@ class ServicesHubTest extends TestCase
         $this->seedEmailProduct(featured: true);
 
         $this->get(route('services.segment', 'email'))
-            ->assertRedirect('/services/communication/email');
+            ->assertRedirect('/services/communication');
 
         $this->get('/services/communication/email')
+            ->assertRedirect('/services/communication');
+
+        $this->get('/services/communication')
             ->assertOk()
             ->assertSee('Business Email Demo');
     }
@@ -96,19 +101,22 @@ class ServicesHubTest extends TestCase
     {
         $this->seedEmailProduct('legacy-email-slug');
 
+        $this->get('/services/communication/legacy-email-slug')
+            ->assertOk()
+            ->assertSee('Business Email Demo');
+
         $this->get(route('services.nested.show', [
             'category' => 'communication',
             'service' => 'email',
             'productSlug' => 'legacy-email-slug',
         ]))
-            ->assertOk()
-            ->assertSee('Business Email Demo');
+            ->assertRedirect('/services/communication/legacy-email-slug');
 
         $this->get(route('services.show', ['type' => 'email', 'productSlug' => 'legacy-email-slug']))
-            ->assertRedirect('/services/communication/email/legacy-email-slug');
+            ->assertRedirect('/services/communication/legacy-email-slug');
 
         $this->get('/services/legacy-email-slug')
-            ->assertRedirect('/services/communication/email/legacy-email-slug');
+            ->assertRedirect('/services/communication/legacy-email-slug');
     }
 
     public function test_services_search_finds_products(): void
@@ -160,6 +168,6 @@ class ServicesHubTest extends TestCase
         $this->seedEmailProduct('canonical-email-slug');
 
         $this->get('/services/document/canonical-email-slug')
-            ->assertRedirect('/services/communication/email/canonical-email-slug');
+            ->assertRedirect('/services/communication/canonical-email-slug');
     }
 }

@@ -8,6 +8,7 @@ use App\Models\PlatformCategory;
 use App\Models\PlatformProduct;
 use App\Models\PlatformProductImage;
 use App\Models\PlatformProductVariant;
+use App\Support\SocialEngagementCatalog;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -24,8 +25,11 @@ class PlatformCatalogSeeder extends Seeder
                 'Business Email Starter',
             ],
             PlatformProductType::SocialService->value => [
-                'Instagram Growth Pack', 'TikTok Engagement Boost', 'YouTube Views Lite',
-                'Twitter Audience Pack', 'Facebook Growth Pack',
+                ['title' => 'Instagram', 'slug' => 'instagram-growth-pack'],
+                ['title' => 'TikTok', 'slug' => 'tiktok-engagement-boost'],
+                ['title' => 'YouTube', 'slug' => 'youtube-views-lite'],
+                ['title' => 'Twitter', 'slug' => 'twitter-audience-pack'],
+                ['title' => 'Facebook', 'slug' => 'facebook-growth-pack'],
             ],
             PlatformProductType::Domain->value => [
                 'Domain Registration',
@@ -65,10 +69,13 @@ class PlatformCatalogSeeder extends Seeder
         ];
 
         foreach ($catalog as $type => $titles) {
-            foreach ($titles as $i => $title) {
-                $slug = $type === PlatformProductType::Domain->value
-                    ? 'domain-registration'
-                    : Str::slug($title);
+            foreach ($titles as $i => $entry) {
+                $title = is_array($entry) ? (string) $entry['title'] : (string) $entry;
+                $slug = is_array($entry)
+                    ? (string) $entry['slug']
+                    : ($type === PlatformProductType::Domain->value
+                        ? 'domain-registration'
+                        : Str::slug($title));
                 $categoryId = null;
                 if (Schema::hasTable('platform_categories') && isset($categoryMap[$type][$i])) {
                     $categoryId = PlatformCategory::where('slug', $categoryMap[$type][$i])->value('id');
@@ -85,7 +92,9 @@ class PlatformCatalogSeeder extends Seeder
                 $attrs = [
                     'product_type' => $type,
                     'title' => $title,
-                    'short_description' => "Ready-to-use {$title} from 7th Trade Hub.",
+                    'short_description' => $type === PlatformProductType::SocialService->value
+                        ? (SocialEngagementCatalog::platforms()[$slug]['short_description'] ?? "Ready-to-use {$title} from 7th Trade Hub.")
+                        : "Ready-to-use {$title} from 7th Trade Hub.",
                     'description' => "Get started quickly with {$title}. Includes setup guidance, support, and clear deliverables. Admin can edit or remove this seeded product anytime.",
                     'status' => PlatformProductStatus::Published,
                     'is_featured' => $i < 2,
@@ -142,6 +151,31 @@ class PlatformCatalogSeeder extends Seeder
             PlatformProductType::VirtualPhone->value,
             PlatformProductType::Email->value,
         ], true);
+
+        if ($type === PlatformProductType::SocialService->value) {
+            $platform = SocialEngagementCatalog::platforms()[$product->slug] ?? null;
+            if (! $platform) {
+                return;
+            }
+
+            foreach ($platform['variants'] as $index => $variant) {
+                PlatformProductVariant::firstOrCreate(
+                    ['sku' => $product->slug.'-'.$variant['sku_suffix']],
+                    [
+                        'platform_product_id' => $product->id,
+                        'name' => $variant['name'],
+                        'label' => $variant['name'],
+                        'duration_months' => null,
+                        'price' => round($base * $variant['price_multiplier'], 2),
+                        'sort_order' => $index,
+                        'is_default' => $index === 0,
+                        'is_active' => true,
+                    ]
+                );
+            }
+
+            return;
+        }
 
         if ($type === PlatformProductType::Domain->value) {
             PlatformProductVariant::firstOrCreate(

@@ -49,10 +49,7 @@ class DocumentsReceiptSplitTest extends TestCase
         $this->seed(\Database\Seeders\PlatformCatalogSeeder::class);
         Artisan::call('catalog:backfill-hierarchy');
 
-        $this->get(route('services.type', [
-            'category' => 'business-documents',
-            'service' => 'document',
-        ]))
+        $this->get(route('services.segment', 'business-documents'))
             ->assertOk()
             ->assertSee('Invoice & Receipt Set')
             ->assertSee('Payment Receipt Template')
@@ -65,25 +62,15 @@ class DocumentsReceiptSplitTest extends TestCase
         Artisan::call('catalog:backfill-hierarchy');
 
         $this->get('/services/business-documents/receipt')
-            ->assertRedirect(route('services.type', [
-                'category' => 'business-documents',
-                'service' => 'document',
-            ]));
+            ->assertRedirect(route('services.segment', 'business-documents'));
 
         $this->get('/templates')
-            ->assertRedirect(route('services.type', [
-                'category' => 'business-documents',
-                'service' => 'document',
-            ]));
+            ->assertRedirect(route('services.segment', 'business-documents'));
 
         $this->get('/templates/invoice-receipt-set')
-            ->assertRedirect(route('services.nested.show', [
-                'category' => 'business-documents',
-                'service' => 'document',
-                'productSlug' => 'invoice-receipt-set',
-            ]));
+            ->assertRedirect('/services/business-documents/invoice-receipt-set');
 
         $this->get('/document-templates')
-            ->assertRedirect('/services/business-documents/document');
+            ->assertRedirect('/services/business-documents');
     }
 }

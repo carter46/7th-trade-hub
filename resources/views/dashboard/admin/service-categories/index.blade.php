@@ -1,20 +1,20 @@
 @extends('layouts.dashboard-admin')
 
-@section('title', 'Service Categories')
+@section('title', 'Services')
 
 @section('content')
 <x-layout.page
-    title="Service Categories"
-    subtitle="Fixed platform categories. Sort controls public hub order. Rename, reorder, or activate/deactivate. You cannot add or delete."
+    title="Services"
+    subtitle="Fixed platform services. Sort controls public hub order. Rename, reorder, or activate/deactivate. You cannot add or delete."
     width="full"
     :breadcrumb="[
         ['Admin', route('admin')],
-        ['Service Categories', null],
+        ['Services', null],
     ]"
 >
     <x-dashboard.table
         :empty="$categories->isEmpty()"
-        empty-title="No service categories"
+        empty-title="No services"
         empty-description="Run the category key migration / catalog backfill on this environment."
         empty-icon="grid"
         striped
@@ -24,7 +24,7 @@
             <x-dashboard.th>Name</x-dashboard.th>
             <x-dashboard.th>Mode</x-dashboard.th>
             <x-dashboard.th>Sort</x-dashboard.th>
-            <x-dashboard.th>Services</x-dashboard.th>
+            <x-dashboard.th>Products</x-dashboard.th>
             <x-dashboard.th>Status</x-dashboard.th>
             <x-dashboard.th>Actions</x-dashboard.th>
         </x-slot:head>
@@ -47,7 +47,7 @@
                 <x-dashboard.td class="font-medium">{{ $category->name }}</x-dashboard.td>
                 <x-dashboard.td>Catalog</x-dashboard.td>
                 <x-dashboard.td>{{ $category->sort_order }}</x-dashboard.td>
-                <x-dashboard.td>{{ number_format($category->services_count) }}</x-dashboard.td>
+                <x-dashboard.td>{{ number_format($category->products_count) }}</x-dashboard.td>
                 <x-dashboard.td>
                     <x-dashboard.badge :status="$category->is_active ? 'active' : 'neutral'">
                         {{ $category->is_active ? 'Active' : 'Inactive' }}

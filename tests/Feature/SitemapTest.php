@@ -24,7 +24,7 @@ class SitemapTest extends TestCase
 
     public function test_sitemap_returns_xml_with_static_urls_and_no_retired_pages(): void
     {
-        Cache::forget('sitemap.xml.v2');
+        Cache::forget('sitemap.xml.v3');
 
         $response = $this->get(route('sitemap'));
 
