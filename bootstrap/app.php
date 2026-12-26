@@ -24,7 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         );
         $middleware->append(SecurityHeaders::class);
         $middleware->validateCsrfTokens(except: [
-            'webhooks/monnify',
+            'webhooks/korapay',
             'webhooks/site-integrations/*',
         ]);
         $middleware->alias([

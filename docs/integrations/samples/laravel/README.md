@@ -39,7 +39,7 @@ Hub **pushes** `POST …/subscription/sync` as the primary path. Use Hub GET onl
 
 Headers: `X-7TH-Client-Id`, `X-7TH-Client-Secret`, `X-7TH-Integration-Id`.
 
-See [../samples/php/poll-subscription.php](../samples/php/poll-subscription.php) and [../NON-AUTHENTICATED-SITE.md](../NON-AUTHENTICATED-SITE.md). Apply fail-closed when `status` is offline, `expires_at` is past, or local sync is older than max trust age and Hub is unreachable. Authenticated sites: public session-expired UI; regular admin post-login Hub CTAs. Non-authenticated: [../samples/php/non-auth-site-gate.php](../samples/php/non-auth-site-gate.php).
+See [../samples/php/poll-subscription.php](../samples/php/poll-subscription.php) and [../NON-AUTHENTICATED-SITE.md](../NON-AUTHENTICATED-SITE.md). Go offline when `status` is offline or `expires_at` is past. Keep serving local `active` + future `expires_at` when Hub is unreachable; never map Hub timeout to expired. Authenticated sites: public session-expired UI for real offline only; regular admin post-login Hub CTAs. Non-authenticated: [../samples/php/non-auth-site-gate.php](../samples/php/non-auth-site-gate.php).
 
 ## Admin email / password change (owned, optional)
 

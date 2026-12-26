@@ -5,14 +5,14 @@
 @section('content')
 <x-layout.page
     title="Wallet fundings"
-    subtitle="Monnify checkout, reserved accounts, and historical records."
+    subtitle="Kora Pay checkout and historical funding records."
     width="full"
     :breadcrumb="[
         ['Admin', route('admin')],
         ['Wallet fundings', null],
     ]"
 >
-    <x-dashboard.table :empty="$fundings->isEmpty()" empty-title="No deposit requests" empty-description="Monnify and reserved-account credits appear here. Order bank transfers are under Orders." empty-icon="deposit" striped>
+    <x-dashboard.table :empty="$fundings->isEmpty()" empty-title="No deposit requests" empty-description="Kora Pay wallet credits appear here. Order bank transfers are under Orders." empty-icon="deposit" striped>
         <x-slot:head>
             <x-dashboard.th>Ref</x-dashboard.th>
             <x-dashboard.th>User</x-dashboard.th>
@@ -32,7 +32,7 @@
                 <x-dashboard.td>
                     @php
                         $hasProof = ! empty($f->metadata['proof_path'] ?? null);
-                        $actionCount = (int) $hasProof + (int) ($f->status === 'pending') * 2 + (int) ($f->status === 'approved');
+                        $actionCount = (int) $hasProof + (int) ($f->status === 'pending') + (int) ($f->status === 'approved');
                     @endphp
                     @if ($actionCount === 1 && $hasProof)
                         <x-dashboard.button :href="route('admin.fundings.proof', $f)" variant="link" size="xs" target="_blank">View proof</x-dashboard.button>
@@ -42,7 +42,6 @@
                                 <x-dashboard.menu-item :href="route('admin.fundings.proof', $f)" target="_blank">View proof</x-dashboard.menu-item>
                             @endif
                             @if ($f->status === 'pending')
-                                <x-dashboard.menu-item type="button" variant="success" @click="$dispatch('open-modal', 'approve-funding-{{ $f->id }}')">Approve</x-dashboard.menu-item>
                                 <x-dashboard.menu-item type="button" variant="danger" @click="$dispatch('open-modal', 'reject-funding-{{ $f->id }}')">Reject</x-dashboard.menu-item>
                             @elseif ($f->status === 'approved')
                                 <x-dashboard.menu-item type="button" @click="$dispatch('open-modal', 'reverse-funding-{{ $f->id }}')">Reverse</x-dashboard.menu-item>
@@ -51,14 +50,6 @@
                     @endif
 
                     @if ($f->status === 'pending')
-                        <x-dashboard.modal
-                            name="approve-funding-{{ $f->id }}"
-                            title="Approve deposit?"
-                            confirm-label="Approve"
-                            :form-action="route('admin.fundings.approve', $f)"
-                        >
-                            Credit ₦{{ number_format($f->amount, 2) }} to {{ \App\Models\User::labelFor($f->user) }}?
-                        </x-dashboard.modal>
                         <x-dashboard.modal
                             name="reject-funding-{{ $f->id }}"
                             title="Reject deposit?"

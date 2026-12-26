@@ -5,7 +5,7 @@ return [
     'category_key' => 'billing',
     'title' => 'Billing, Wallets and Payments',
     'intro' => 'Fund your Naira wallet, understand deposits and withdrawals, and follow payment statuses through checkout and history.',
-    'summary' => 'Wallet top-ups use Monnify checkout or reserved accounts. Platform service orders can also be paid by bank transfer at checkout when enabled.',
+    'summary' => 'Wallet top-ups use Kora Pay checkout. Platform service orders can also be paid by Kora Pay or bank transfer at checkout when enabled.',
     'updated_at' => '2026-09-27',
     'hero_image' => 'assets/images/Business_Documents.jpg',
     'printable' => true,
@@ -21,7 +21,7 @@ return [
             'nav' => 'Funding the Naira wallet',
             'title' => 'Funding the Naira wallet',
             'blocks' => [
-                ['type' => 'paragraph', 'content' => 'Fund your wallet via Monnify checkout or your reserved account (when available). Manual bank transfer is not used for wallet top-ups. It is only for paying platform service orders at checkout when the admin enables it.'],
+                ['type' => 'paragraph', 'content' => 'Fund your wallet via Kora Pay checkout. Manual bank transfer is not used for wallet top-ups. It is only for paying platform service orders at checkout when the admin enables it. Withdrawals are temporarily unavailable.'],
                 [
                     'type' => 'screenshot',
                     'title' => 'Wallet page',
@@ -37,7 +37,7 @@ return [
             'nav' => 'Wallet funding',
             'title' => 'Wallet funding',
             'blocks' => [
-                ['type' => 'paragraph', 'content' => 'Use Dashboard → Wallet → Fund wallet for Monnify card/transfer checkout or your dedicated reserved account. Bank transfer at checkout is for platform service orders only, not wallet deposits.'],
+                ['type' => 'paragraph', 'content' => 'Use Dashboard → Wallet → Fund wallet for Kora Pay card or transfer checkout. Bank transfer at checkout is for platform service orders only, not wallet deposits.'],
                 [
                     'type' => 'screenshot',
                     'title' => 'Deposit page',

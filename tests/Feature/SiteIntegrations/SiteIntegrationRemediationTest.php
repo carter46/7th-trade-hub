@@ -143,10 +143,10 @@ class SiteIntegrationRemediationTest extends TestCase
         ])->assertNotFound();
     }
 
-    public function test_site_integrations_webhook_is_csrf_excepted_like_monnify(): void
+    public function test_site_integrations_webhook_is_csrf_excepted(): void
     {
         $bootstrap = file_get_contents(base_path('bootstrap/app.php'));
-        $this->assertStringContainsString("'webhooks/monnify'", $bootstrap);
+        $this->assertStringContainsString("'webhooks/korapay'", $bootstrap);
         $this->assertStringContainsString("'webhooks/site-integrations/*'", $bootstrap);
     }
 

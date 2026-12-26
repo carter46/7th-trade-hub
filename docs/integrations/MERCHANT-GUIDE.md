@@ -192,9 +192,11 @@ Treat the site as **offline** when Hub reports any of:
 
 Also treat as offline when `expires_at` is in the past (even if a stale push still said `active`).
 
+**Do not treat Hub downtime as expiry.** If local status is still `active` and `expires_at` is in the future, keep the site online when Hub is unreachable, slow, or returns a non-200 on poll. Retry Hub on your throttle; never overwrite local `active` with `expired` because a poll timed out. Only show expiry / “session expired” when Hub (or local clock) says the subscription is actually offline.
+
 **Access rules:**
 
-1. **Public / customer pages** — keep showing the same generic site-wide shutdown / **“session expired”** (or equivalent) message. Do **not** put Hub renew/help CTAs on public pages.
+1. **Public / customer pages** — when the subscription is **actually** offline, keep showing the same generic site-wide shutdown / **“session expired”** (or equivalent) message. Do **not** put Hub renew/help CTAs on public pages. Do **not** use that copy for Hub connectivity failures.
 2. Keep `POST …/health` and `POST …/subscription/sync` reachable.
 3. **Except the login page and login form** — those routes must stay up so credentials can be checked.
 4. After a successful **password** login:

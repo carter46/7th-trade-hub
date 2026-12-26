@@ -12,7 +12,7 @@ class AdminPaymentAlertNotifier
     {
         $this->notify(
             type: 'payment.gateway_unmatched',
-            title: 'Unmatched Monnify payment',
+            title: 'Unmatched Kora Pay payment',
             body: 'No funding or platform order matched payment reference '.$paymentReference.'.',
             dedupeKey: 'payment.gateway_unmatched.'.$paymentReference,
             meta: $meta,
@@ -23,7 +23,7 @@ class AdminPaymentAlertNotifier
     {
         $this->notify(
             type: 'payment.amount_mismatch',
-            title: 'Monnify amount mismatch',
+            title: 'Kora Pay amount mismatch',
             body: $context.' expected '.$expected.' but received '.$paid.'.',
             dedupeKey: 'payment.amount_mismatch.'.md5($context.$expected.$paid),
             meta: $meta,
@@ -34,7 +34,7 @@ class AdminPaymentAlertNotifier
     {
         $this->notify(
             type: 'payment.disbursement_failed',
-            title: 'Monnify disbursement '.$status,
+            title: 'Payout '.$status,
             body: 'Disbursement '.$reference.' reported status '.$status.'.',
             dedupeKey: 'payment.disbursement_failed.'.$reference.'.'.$status,
             meta: $meta,
@@ -45,7 +45,7 @@ class AdminPaymentAlertNotifier
     {
         $this->notify(
             type: 'payment.disbursement_reversed',
-            title: 'Monnify disbursement reversed',
+            title: 'Payout reversed',
             body: 'Disbursement '.$reference.' was reversed after payout. Manual review required.',
             dedupeKey: 'payment.disbursement_reversed.'.$reference,
             meta: $meta,
@@ -60,7 +60,7 @@ class AdminPaymentAlertNotifier
                 title: $title,
                 body: $body,
                 actionUrl: Route::has('admin.fundings') ? route('admin.fundings') : null,
-                meta: array_merge($meta, ['event' => 'monnify.webhook']),
+                meta: array_merge($meta, ['event' => 'korapay.webhook']),
                 permission: 'finance.manage',
                 dedupeKey: $dedupeKey,
                 emailSubject: $title,

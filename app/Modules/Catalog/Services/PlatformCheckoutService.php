@@ -13,8 +13,10 @@ use App\Models\PlatformProductVariant;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Models\UserTool;
-use App\Modules\Wallet\Payments\Contracts\PaymentRailInterface;
+use App\Modules\Wallet\Payments\Kora\KoraApiException;
+use App\Modules\Wallet\Payments\Kora\KoraCheckout;
 use App\Modules\Wallet\Services\WalletService;
+use App\Services\Notifications\AdminPaymentAlertNotifier;
 use App\Services\Domains\DomainCheckoutValidator;
 use App\Services\Domains\DomainConnectionService;
 use App\Services\Domains\DomainQuoteService;
@@ -32,15 +34,16 @@ class PlatformCheckoutService
     public function __construct(
         private WalletService $walletService,
         private UserToolProvisioningService $userTools,
-        private PaymentRailInterface $paymentRail,
+        private KoraCheckout $kora,
         private DomainCheckoutValidator $domainCheckout,
         private DomainQuoteService $domainQuotes,
         private DomainConnectionService $domainConnections,
+        private AdminPaymentAlertNotifier $paymentAlerts,
     ) {}
 
     public function gatewayEnabled(): bool
     {
-        return $this->paymentRail->isConfigured();
+        return $this->kora->isConfigured();
     }
 
     public function manualBankTransferEnabledForCheckout(): bool
@@ -91,7 +94,7 @@ class PlatformCheckoutService
     }
 
     /**
-     * Complete a pending gateway order after Monnify verify/webhook.
+     * Complete a pending gateway order after Kora Pay verify/webhook.
      */
     public function fulfillPaidGatewayOrder(Order $order): Order
     {
@@ -472,6 +475,7 @@ class PlatformCheckoutService
                 if ($existing->status === 'paid') {
                     return $existing;
                 }
+                $this->assertReusableKoraOrder($existing);
                 if (
                     $existing->isAwaitingGatewayPayment()
                     && filled($existing->checkout_url)
@@ -494,6 +498,7 @@ class PlatformCheckoutService
                         if ($existing->status === 'paid') {
                             return $existing;
                         }
+                        $this->assertReusableKoraOrder($existing);
                         if (
                             $existing->isAwaitingGatewayPayment()
                             && filled($existing->checkout_url)
@@ -517,7 +522,7 @@ class PlatformCheckoutService
                     'total_amount' => $checkout['total'],
                     'status' => 'pending',
                     'payment_method' => 'gateway',
-                    'payment_provider' => 'monnify',
+                    'payment_provider' => 'korapay',
                     'provider_payment_reference' => $paymentReference,
                     'idempotency_key' => $idempotencyKey,
                 ]);
@@ -551,19 +556,34 @@ class PlatformCheckoutService
             return $this->recoverIdempotent($buyer, $idempotencyKey, $e);
         }
 
+        $this->assertReusableKoraOrder($order);
+
         if ($order->status === 'paid' || (filled($order->checkout_url) && ! $order->isCheckoutExpired())) {
             return $order;
         }
 
-        if ($order->isCheckoutExpired() || ! filled($order->provider_payment_reference)) {
+        if ($order->isCheckoutExpired() && filled($order->provider_payment_reference)) {
+            $charge = $this->inspectGatewayCharge($order);
+            if ($charge === 'paid') {
+                return $this->fulfillPaidGatewayOrder($order->fresh());
+            }
+            if ($charge === 'open') {
+                return $order;
+            }
+            $order->update([
+                'provider_payment_reference' => 'PLT-PAY-'.strtoupper((string) Str::ulid()),
+                'checkout_url' => null,
+            ]);
+            $order->refresh();
+        } elseif (! filled($order->provider_payment_reference)) {
             $order->update([
                 'provider_payment_reference' => 'PLT-PAY-'.strtoupper((string) Str::ulid()),
             ]);
             $order->refresh();
         }
 
-        $init = $this->paymentRail->initializeCheckout([
-            'amount' => (float) $order->total_amount,
+        $init = $this->kora->initialize([
+            'amount' => (string) $order->total_amount,
             'paymentReference' => $order->provider_payment_reference,
             'customerName' => $buyer->name,
             'customerEmail' => $buyer->email,
@@ -579,6 +599,54 @@ class PlatformCheckoutService
         ]);
 
         return $order->fresh();
+    }
+
+    /**
+     * Verify a Kora charge and fulfill only when the amount matches.
+     *
+     * @return 'paid'|'open'|'replace'
+     */
+    public function inspectGatewayCharge(Order $order): string
+    {
+        if ($order->payment_provider !== 'korapay' || ! filled($order->provider_payment_reference)) {
+            return 'replace';
+        }
+
+        try {
+            $verified = $this->kora->verify((string) $order->provider_payment_reference);
+        } catch (KoraApiException $e) {
+            return $e->notFound() ? 'replace' : 'open';
+        }
+
+        if ($this->kora->matchesExpectedPayment($verified, (string) $order->provider_payment_reference, (string) $order->total_amount)) {
+            return 'paid';
+        }
+
+        if ($verified['status'] === 'success') {
+            $this->paymentAlerts->amountMismatch(
+                'Kora Pay order '.$order->reference,
+                (string) $order->total_amount,
+                (string) ($verified['amount_paid'] ?? $verified['amount_accepted'] ?? $verified['amount']),
+                ['order_id' => $order->id, 'reference' => $order->provider_payment_reference],
+            );
+
+            return 'open';
+        }
+
+        if ($this->kora->isFailedStatus($verified['status'])) {
+            return 'replace';
+        }
+
+        return 'open';
+    }
+
+    public function settleGatewayOrder(Order $order): Order
+    {
+        if ($this->inspectGatewayCharge($order) === 'paid') {
+            return $this->fulfillPaidGatewayOrder($order);
+        }
+
+        return $order->fresh() ?? $order;
     }
 
     /**
@@ -952,6 +1020,13 @@ class PlatformCheckoutService
         }
 
         return $product->activeVariants()->orderBy('price')->first();
+    }
+
+    private function assertReusableKoraOrder(Order $order): void
+    {
+        if ($order->payment_method === 'gateway' && $order->payment_provider !== 'korapay' && $order->status !== 'paid') {
+            throw new InvalidArgumentException('This checkout session can no longer be completed. Start checkout again.');
+        }
     }
 
     private function recoverIdempotent(User $buyer, ?string $idempotencyKey, UniqueConstraintViolationException $e): Order

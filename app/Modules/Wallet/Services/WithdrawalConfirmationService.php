@@ -23,6 +23,10 @@ class WithdrawalConfirmationService
 
     public function assertCanRequest(User $user): void
     {
+        throw ValidationException::withMessages([
+            'withdrawal' => __('Withdrawals are temporarily unavailable.'),
+        ]);
+
         if (! $user->hasPasswordSet()) {
             throw ValidationException::withMessages([
                 'password' => __('Set a password on your account before requesting a withdrawal.'),

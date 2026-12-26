@@ -26,7 +26,7 @@ class IntegrationProvider extends Model
 
     public const GOOGLE_IDENTITY = 'google_identity';
 
-    public const MONNIFY = 'monnify';
+    public const KORAPAY = 'korapay';
 
     protected $fillable = [
         'provider',

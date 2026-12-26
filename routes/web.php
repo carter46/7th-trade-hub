@@ -34,7 +34,7 @@ use App\Modules\Wallet\Http\Controllers\HistoryController;
 use App\Modules\Wallet\Http\Controllers\KycController;
 use App\Modules\Wallet\Http\Controllers\WalletController;
 use App\Modules\Wallet\Http\Controllers\WithdrawalController;
-use App\Http\Controllers\Webhooks\MonnifyWebhookController;
+use App\Http\Controllers\Webhooks\KoraWebhookController;
 use App\Modules\Admin\Http\Controllers\ReconciliationController;
 use Illuminate\Support\Facades\Route;
 
@@ -48,7 +48,7 @@ Route::get('/', function (\App\Modules\Catalog\Services\CatalogBrowseService $br
     ]);
 })->name('home');
 
-Route::post('/webhooks/monnify', MonnifyWebhookController::class)->name('webhooks.monnify');
+Route::post('/webhooks/korapay', KoraWebhookController::class)->middleware('throttle:60,1')->name('webhooks.korapay');
 Route::post('/webhooks/site-integrations/{integrationId}', \App\Http\Controllers\Webhooks\SiteIntegrationWebhookController::class)
     ->middleware('throttle:60,1')
     ->name('webhooks.site-integrations');
@@ -181,7 +181,7 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard')-
             ->name('.deposit.store-checkout');
         Route::get('/deposit/callback', [DepositController::class, 'callback'])->name('.deposit.callback');
         Route::get('/deposit/reserved', [DepositController::class, 'reservedAccount'])->name('.deposit.reserved');
-        Route::get('/deposit/{funding}', [DepositController::class, 'show'])->name('.deposit.show');
+        Route::get('/deposit/{funding}', [DepositController::class, 'show'])->whereNumber('funding')->name('.deposit.show');
         Route::get('/banks', [BankAccountController::class, 'index'])->name('.banks.index');
         Route::get('/banks/replace', [BankAccountController::class, 'replaceForm'])->name('.banks.replace');
         Route::post('/banks/replace/otp', [BankAccountController::class, 'sendOtp'])->middleware('throttle:5,10')->name('.banks.replace.otp');
@@ -410,7 +410,6 @@ Route::middleware(['auth', 'verified', 'role:admin|demo_finance|demo_compliance|
         Route::post('/withdrawals/{withdrawal}/retry', [WithdrawalAdminController::class, 'retry'])->name('.withdrawals.retry');
         Route::get('/reconciliation', [ReconciliationController::class, 'index'])->name('.reconciliation');
         Route::post('/reconciliation/fundings/{funding}/fix', [ReconciliationController::class, 'fixFunding'])->name('.reconciliation.fix-funding');
-        Route::post('/reconciliation/withdrawals/{withdrawal}/sync', [ReconciliationController::class, 'syncWithdrawal'])->name('.reconciliation.sync-withdrawal');
         Route::get('/transactions', [AdminDashboardController::class, 'transactions'])->name('.transactions');
         Route::get('/wallet-adjustment', [WalletAdjustmentController::class, 'create'])->name('.wallet-adjustment');
         Route::post('/wallet-adjustment', [WalletAdjustmentController::class, 'store'])->name('.wallet-adjustment.store');
@@ -493,8 +492,8 @@ Route::middleware(['auth', 'verified', 'role:admin|demo_finance|demo_compliance|
         Route::delete('/tracking/scripts/{script}', [TrackingSettingsController::class, 'destroyScript'])->name('.tracking.scripts.destroy');
         Route::post('/settings/google-identity', [AdminSettingsController::class, 'updateGoogleIdentity'])->name('.settings.google-identity');
         Route::post('/settings/google-identity/test', [AdminSettingsController::class, 'testGoogleIdentity'])->name('.settings.google-identity.test');
-        Route::post('/settings/monnify', [AdminSettingsController::class, 'updateMonnify'])->name('.settings.monnify');
-        Route::post('/settings/monnify/test', [AdminSettingsController::class, 'testMonnify'])->name('.settings.monnify.test');
+        Route::post('/settings/korapay', [AdminSettingsController::class, 'updateKorapay'])->name('.settings.korapay');
+        Route::post('/settings/korapay/test', [AdminSettingsController::class, 'testKorapay'])->name('.settings.korapay.test');
         Route::post('/settings/manual-bank-transfer', [AdminSettingsController::class, 'updateManualBankTransfer'])->name('.settings.manual-bank-transfer');
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('.audit-logs');
     });

@@ -20,21 +20,12 @@
                 <p class="text-text-secondary">{{ $bank->verified_name }}</p>
                 <p class="text-xs text-text-muted">Verified {{ $bank->verified_at?->toDayDateTimeString() }} via {{ $bank->verified_by }}</p>
             </div>
-            @if ($canReplace)
-                <div class="mt-6">
-                    <x-dashboard.button :href="route('dashboard.banks.replace')" variant="secondary">Replace Bank Account</x-dashboard.button>
-                </div>
-            @else
-                <x-dashboard.alert type="warning" class="mt-6">
-                    You cannot replace your bank while a withdrawal request is pending or being processed.
-                </x-dashboard.alert>
-            @endif
+            <x-dashboard.alert type="warning" class="mt-6">
+                Bank account changes are unavailable while withdrawals are disabled.
+            </x-dashboard.alert>
         @else
             <p class="text-sm text-text-secondary mb-4">No bank account on file.</p>
-            @if (! $monnifyReady)
-                <x-dashboard.alert type="warning" class="mb-4">Bank verification is not available yet. Try again later.</x-dashboard.alert>
-            @endif
-            <x-dashboard.button :href="route('dashboard.banks.replace')" icon="withdraw">Add Bank Account</x-dashboard.button>
+            <x-dashboard.alert type="warning">Withdrawals are temporarily unavailable, so bank setup is closed.</x-dashboard.alert>
         @endif
     </x-dashboard.card>
 </x-layout.page>

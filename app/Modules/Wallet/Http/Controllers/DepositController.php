@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+
 class DepositController extends Controller
 {
     public function __construct(
@@ -27,7 +28,7 @@ class DepositController extends Controller
         return view('dashboard.user.deposit.index', [
             'fundings' => $fundings,
             'wallet' => $user->wallet,
-            'monnifyEnabled' => $this->checkout->monnifyEnabled(),
+            'checkoutEnabled' => $this->checkout->checkoutEnabled(),
         ]);
     }
 
@@ -42,8 +43,7 @@ class DepositController extends Controller
         return view('dashboard.user.deposit.checkout', [
             'wallet' => auth()->user()->wallet,
             'depositMin' => (float) SystemSetting::get('deposit_min_amount', 100),
-            'reservedAllowed' => $this->checkout->reservedAccountsAllowed(auth()->user()),
-            'monnifyEnabled' => $this->checkout->monnifyEnabled(),
+            'checkoutEnabled' => $this->checkout->checkoutEnabled(),
         ]);
     }
 
@@ -64,12 +64,25 @@ class DepositController extends Controller
             return back()->withInput()->with('error', $e->getMessage());
         }
 
-        return redirect()->away($funding->checkout_url);
+        if ($funding->status === 'approved' || $funding->internal_status === 'completed') {
+            return redirect()->route('dashboard.deposit.show', $funding)
+                ->with('status', __('Payment confirmed. Wallet credited.'));
+        }
+
+        $checkoutUrl = (string) $funding->checkout_url;
+        if (! \App\Modules\Wallet\Payments\Kora\KoraClient::checkoutUrlIsSafe($checkoutUrl)) {
+            return back()->withInput()->with('error', 'Unable to start Kora Pay checkout.');
+        }
+
+        return redirect()->away($checkoutUrl);
     }
 
     public function callback(Request $request): RedirectResponse
     {
-        $paymentReference = (string) $request->query('paymentReference', $request->query('paymentReference', ''));
+        $paymentReference = (string) $request->query('reference', '');
+        if ($paymentReference === '') {
+            $paymentReference = (string) $request->query('paymentReference', '');
+        }
         if ($paymentReference === '') {
             $paymentReference = (string) $request->query('payment_reference', '');
         }
@@ -80,7 +93,7 @@ class DepositController extends Controller
         }
 
         try {
-            $funding = $this->checkout->completeFromReturn($paymentReference);
+            $funding = $this->checkout->completeFromReturn($paymentReference, (int) $request->user()->id);
         } catch (\Throwable $e) {
             return redirect()->route('dashboard.deposit.index')
                 ->with('error', $e->getMessage());
@@ -109,18 +122,9 @@ class DepositController extends Controller
         ]);
     }
 
-    public function reservedAccount(Request $request): RedirectResponse|View
+    public function reservedAccount(): RedirectResponse
     {
-        try {
-            $account = $this->checkout->ensureReservedAccount($request->user());
-        } catch (\Throwable $e) {
-            return redirect()->route('dashboard.deposit.create-checkout')
-                ->with('error', $e->getMessage());
-        }
-
-        return view('dashboard.user.deposit.reserved', [
-            'account' => $account,
-            'wallet' => $request->user()->wallet,
-        ]);
+        return redirect()->route('dashboard.deposit.create-checkout')
+            ->with('error', __('Reserved deposit accounts are no longer available. Fund your wallet with Kora Pay.'));
     }
 }

@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\User;
 use App\Models\WalletFunding;
 use App\Modules\Wallet\Services\WalletProvisioningService;
+use App\Modules\Wallet\Services\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -68,7 +69,13 @@ class FundingApprovalTest extends TestCase
         ]);
 
         $admin = $this->admin();
-        $this->actingAs($admin)->post(route('admin.fundings.approve', $funding));
+        $this->actingAs($admin)
+            ->post(route('admin.fundings.approve', $funding))
+            ->assertRedirect()
+            ->assertSessionHas('error');
+        $this->assertEquals(0.0, (float) $user->wallet->fresh()->balance);
+
+        app(WalletService::class)->creditFromFunding($funding->fresh());
         $user->wallet->refresh();
         $this->assertEquals(3000.0, (float) $user->wallet->balance);
 

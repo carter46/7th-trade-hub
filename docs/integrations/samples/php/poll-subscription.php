@@ -9,7 +9,8 @@
  * Offline when status is expired|suspended|cancelled|inactive, or expires_at is past:
  * - authenticated sites: public session-expired; admin post-login Hub CTAs
  * - non-authenticated: public shutdown overlay with Hub CTAs
- * - fail closed if last_synced_at older than max trust age and Hub unreachable
+ * - Hub unreachable / poll timeout: keep prior local active + future expires_at;
+ *   never map a null poll result to expired
  */
 
 declare(strict_types=1);

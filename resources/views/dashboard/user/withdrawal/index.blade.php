@@ -11,25 +11,15 @@
         ['Withdraw', null],
     ]"
 >
-    <x-slot:actions>
-        @if (! ($hasOpen ?? false))
-            <x-dashboard.button :href="route('dashboard.withdrawal.create')" icon="withdraw">New withdrawal</x-dashboard.button>
-        @endif
-        <x-dashboard.button :href="route('dashboard.banks.index')" variant="secondary" icon="withdraw">My Bank</x-dashboard.button>
-    </x-slot:actions>
-
-    @if ($hasOpen ?? false)
-        <x-dashboard.alert type="info" class="mb-4">
-            You have a withdrawal in progress. New requests are blocked until it completes.
-        </x-dashboard.alert>
-    @endif
+    <x-dashboard.alert type="warning" class="mb-4">
+        Withdrawals are temporarily unavailable.
+    </x-dashboard.alert>
 
     <x-dashboard.table
         :empty="$withdrawals->isEmpty()"
         empty-title="No withdrawals yet"
-        empty-description="Request a bank withdrawal when you have available NGN balance."
+        empty-description="Withdrawals are temporarily unavailable."
         empty-icon="withdraw"
-        :empty-action="['href' => route('dashboard.withdrawal.create'), 'label' => 'New withdrawal']"
         striped
     >
         <x-slot:head>

@@ -133,7 +133,7 @@ class WalletService
     }
 
     /**
-     * Credit platform revenue for a Monnify-paid catalog order (no user wallet required).
+     * Credit platform revenue for a gateway-paid catalog order (no user wallet required).
      */
     public function creditPlatformFromGatewaySale(Order $order, float $amount): Transaction
     {
@@ -190,7 +190,7 @@ class WalletService
     }
 
     /**
-     * Mark approved and move to processing after Monnify accepts the transfer (or legacy complete).
+     * Mark approved and move to processing after the payout provider accepts the transfer.
      */
     public function markWithdrawalApproved(Withdrawal $withdrawal, int $approvedBy, ?string $approvedIp = null, ?string $approvalNote = null): void
     {
@@ -240,7 +240,7 @@ class WalletService
         Withdrawal $withdrawal,
         ?string $providerStatus,
         array $providerMeta,
-        string $provider = 'monnify',
+        string $provider = 'provider',
     ): void {
         DB::transaction(function () use ($withdrawal, $providerStatus, $providerMeta, $provider) {
             $withdrawal = Withdrawal::where('id', $withdrawal->id)->lockForUpdate()->firstOrFail();
@@ -324,7 +324,7 @@ class WalletService
     }
 
     /**
-     * Legacy admin approve path (no Monnify): approve + complete in one step.
+     * Legacy admin approve path: approve and complete in one step.
      */
     public function debitForWithdrawal(Withdrawal $withdrawal, ?int $approvedBy = null): Transaction
     {
@@ -435,15 +435,8 @@ class WalletService
                 }
             }
 
-            if (! in_array($withdrawal->status, ['pending', 'approved'], true)
-                && ! in_array($withdrawal->internal_status, ['pending_review', 'approved', null], true)
-                && $withdrawal->internal_status !== Withdrawal::INTERNAL_AWAITING_PROVIDER_AUTH) {
+            if ($withdrawal->isTerminal()) {
                 throw new InvalidArgumentException('Withdrawal cannot be rejected from current status.');
-            }
-
-            if (in_array($withdrawal->status, ['processing'], true)
-                && $withdrawal->internal_status !== Withdrawal::INTERNAL_AWAITING_PROVIDER_AUTH) {
-                throw new InvalidArgumentException('Cannot reject a withdrawal that is already processing.');
             }
 
             $wallet = Wallet::where('id', $withdrawal->wallet_id)->lockForUpdate()->firstOrFail();

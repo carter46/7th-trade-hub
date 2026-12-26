@@ -77,22 +77,20 @@ class CatalogGatewayCheckoutGatingTest extends TestCase
         SystemSetting::set('manual_bank_transfer_account_name', '7th Trade Hub');
     }
 
-    private function configureMonnify(bool $enabled): void
+    private function configureKora(bool $enabled): void
     {
-        $row = IntegrationProvider::forProvider(IntegrationProvider::MONNIFY);
+        $row = IntegrationProvider::forProvider(IntegrationProvider::KORAPAY);
         $row->enabled = $enabled;
         $row->mergeCredentials([
-            'api_key' => 'test-api-key',
-            'secret_key' => 'test-secret-key',
-            'contract_code' => 'test-contract',
+            'secret_key' => 'sk_test_example',
         ]);
         $row->status = $enabled ? 'connected' : 'idle';
         $row->save();
     }
 
-    public function test_pay_directly_hidden_when_monnify_disabled(): void
+    public function test_kora_option_hidden_when_disabled(): void
     {
-        $this->configureMonnify(false);
+        $this->configureKora(false);
         $this->enableManualBank();
         $product = $this->seedWebsiteProduct();
 
@@ -115,12 +113,12 @@ class CatalogGatewayCheckoutGatingTest extends TestCase
             ->getContent();
 
         $this->assertStringNotContainsString('value="gateway"', $html);
-        $this->assertStringNotContainsString('Card or bank transfer via payment gateway', $html);
+        $this->assertStringNotContainsString('Pay with Kora Pay', $html);
     }
 
-    public function test_gateway_payment_method_rejected_when_monnify_disabled(): void
+    public function test_gateway_payment_method_rejected_when_kora_disabled(): void
     {
-        $this->configureMonnify(false);
+        $this->configureKora(false);
         $this->enableManualBank();
         $product = $this->seedWebsiteProduct();
 
@@ -142,20 +140,21 @@ class CatalogGatewayCheckoutGatingTest extends TestCase
             ->assertSessionHasErrors('payment_method');
     }
 
-    public function test_admin_can_disable_monnify_and_persist(): void
+    public function test_admin_can_disable_kora_and_persist(): void
     {
-        $this->configureMonnify(true);
+        $this->configureKora(true);
         $admin = User::factory()->create(['email_verified_at' => now()]);
         $admin->assignRole('admin');
 
         $this->actingAs($admin)
-            ->post(route('admin.settings.monnify'), [
-                'monnify_enabled' => '0',
-                'monnify_environment' => 'sandbox',
+            ->post(route('admin.settings.korapay'), [
+                'korapay_enabled' => '0',
             ])
             ->assertRedirect()
             ->assertSessionHasNoErrors();
 
-        $this->assertFalse(IntegrationProvider::forProvider(IntegrationProvider::MONNIFY)->enabled);
+        $row = IntegrationProvider::forProvider(IntegrationProvider::KORAPAY);
+        $this->assertFalse($row->enabled);
+        $this->assertSame('sk_test_example', $row->credential('secret_key'));
     }
 }

@@ -4,7 +4,6 @@
 
 @section('content')
 @php
-    $monnifyMeta = $monnify->meta ?? [];
     $manualBank = $manualBankTransfer ?? [];
 @endphp
 <x-layout.page
@@ -19,73 +18,43 @@
 >
     <div class="space-y-6">
         <x-dashboard.card variant="solid">
-            <h2 class="text-lg font-semibold text-text-primary mb-1">Monnify (payments & payouts)</h2>
-            <p class="text-sm text-text-secondary mb-4">Checkout deposits, reserved accounts, name enquiry, and disbursements. Credentials are stored here, not in <code>.env</code>.</p>
-            @error('monnify_test')
+            <h2 class="text-lg font-semibold text-text-primary mb-1">Kora Pay (checkout)</h2>
+            <p class="text-sm text-text-secondary mb-4">Catalog checkout and wallet funding. Credentials are stored here, not in <code>.env</code>. Withdrawals are disabled.</p>
+            @error('korapay_test')
                 <p class="mb-4 text-sm text-danger">{{ $message }}</p>
             @enderror
-            <div class="mb-4 grid gap-3 sm:grid-cols-3 text-sm">
+            <div class="mb-4 grid gap-3 sm:grid-cols-2 text-sm">
                 <div>
                     <p class="text-text-muted">Status</p>
-                    <p class="mt-1 font-medium text-text-primary capitalize">{{ $monnify->status ?: 'idle' }}</p>
+                    <p class="mt-1 font-medium text-text-primary capitalize">{{ $korapay->status ?: 'idle' }}</p>
                 </div>
                 <div>
                     <p class="text-text-muted">Webhook URL</p>
-                    <input type="text" readonly value="{{ $monnifyWebhookUrl }}" class="mt-1 w-full rounded-lg border border-border-subtle bg-surface-muted px-3 py-2 text-xs text-text-secondary" onclick="this.select()" />
-                </div>
-                <div>
-                    <p class="text-text-muted">Ops</p>
-                    <p class="mt-1 text-text-secondary text-xs">Whitelist server IP with Monnify (D06). Enable disbursements. Prefer MFA disabled for Approve &amp; Send.</p>
+                    <input type="text" readonly value="{{ $korapayWebhookUrl }}" class="mt-1 w-full rounded-lg border border-border-subtle bg-surface-muted px-3 py-2 text-xs text-text-secondary" onclick="this.select()" />
                 </div>
             </div>
-            <form method="POST" action="{{ route('admin.settings.monnify') }}" class="space-y-4">
+            <form method="POST" action="{{ route('admin.settings.korapay') }}" class="space-y-4">
                 @csrf
-                <input type="hidden" name="monnify_enabled" value="0">
-                <x-dashboard.toggle name="monnify_enabled" label="Enable Monnify" :checked="old('monnify_enabled', $monnify->enabled)" value="1" />
-                <p class="text-xs text-text-muted -mt-2">When enabled with valid credentials, service checkout shows <strong>Pay directly</strong> (Monnify card/bank). Save this form separately from manual bank transfer.</p>
+                <input type="hidden" name="korapay_enabled" value="0">
+                <x-dashboard.toggle name="korapay_enabled" label="Enable Kora Pay" :checked="old('korapay_enabled', $korapay->enabled)" value="1" />
+                <p class="text-xs text-text-muted -mt-2">When enabled with a secret key, checkout and wallet funding show Kora Pay. Use a test secret key until you are ready for live charges.</p>
                 <div class="grid gap-4 sm:grid-cols-2">
                     <x-dashboard.secret-input
-                        name="monnify_api_key"
-                        label="API Key"
-                        :stored="$monnify->credential('api_key')"
+                        name="korapay_secret_key"
+                        label="Secret Key"
+                        :stored="$korapay->credential('secret_key')"
                     />
                     <x-dashboard.secret-input
-                        name="monnify_secret_key"
-                        label="Secret Key"
-                        :stored="$monnify->credential('secret_key')"
+                        name="korapay_public_key"
+                        label="Public Key (optional)"
+                        :stored="$korapay->credential('public_key')"
                     />
-                    <x-dashboard.input name="monnify_contract_code" label="Contract Code" :value="old('monnify_contract_code', $monnify->credential('contract_code'))" />
-                    <x-dashboard.input name="monnify_wallet_account_number" label="Disbursement wallet account number" :value="old('monnify_wallet_account_number', $monnify->credential('wallet_account_number'))" />
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-text-primary mb-1">Environment</label>
-                    <select name="monnify_environment" class="w-full rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm">
-                        <option value="sandbox" @selected(old('monnify_environment', $monnifyMeta['environment'] ?? 'sandbox') === 'sandbox')>Sandbox</option>
-                        <option value="live" @selected(old('monnify_environment', $monnifyMeta['environment'] ?? 'sandbox') === 'live')>Live</option>
-                    </select>
-                </div>
-                @php
-                    $webhookIps = old(
-                        'monnify_webhook_allowed_ips',
-                        is_array($monnifyMeta['webhook_allowed_ips'] ?? null)
-                            ? implode(', ', $monnifyMeta['webhook_allowed_ips'])
-                            : '35.242.133.146'
-                    );
-                @endphp
-                <x-dashboard.input
-                    name="monnify_webhook_allowed_ips"
-                    label="Live webhook allowed IPs"
-                    :value="$webhookIps"
-                    hint="Comma-separated. Live webhooks from other IPs are rejected. Default: 35.242.133.146"
-                    autocomplete="off"
-                />
-                <input type="hidden" name="monnify_reserved_accounts_without_kyc" value="0">
-                <x-dashboard.toggle name="monnify_reserved_accounts_without_kyc" label="Allow reserved accounts when KYC is off" :checked="old('monnify_reserved_accounts_without_kyc', $monnifyMeta['reserved_accounts_without_kyc'] ?? false)" value="1" />
-                <x-dashboard.button type="submit" variant="primary">Save Monnify settings</x-dashboard.button>
+                <x-dashboard.button type="submit" variant="primary">Save Kora Pay settings</x-dashboard.button>
             </form>
             <form
                 method="POST"
-                action="{{ route('admin.settings.monnify.test') }}"
+                action="{{ route('admin.settings.korapay.test') }}"
                 class="mt-4 space-y-2"
                 x-data="{
                     testing: false,
@@ -109,7 +78,7 @@
                             });
                             const data = await res.json().catch(() => ({}));
                             this.ok = !!data.ok;
-                            this.status = data.message || data.errors?.monnify_test?.[0] || (this.ok ? 'OK' : 'Failed');
+                            this.status = data.message || data.errors?.korapay_test?.[0] || (this.ok ? 'OK' : 'Failed');
                         } catch (err) {
                             this.ok = false;
                             this.status = err?.message || 'Failed';

@@ -100,8 +100,8 @@ class Withdrawal extends Model
             return true;
         }
 
-        return in_array($this->status, ['pending', 'approved'], true)
-            || in_array($this->internal_status, ['pending_review', 'approved'], true);
+        return in_array($this->status, ['pending', 'approved', 'processing'], true)
+            || in_array($this->internal_status, ['pending_review', 'approved', 'processing'], true);
     }
 
     public function isTerminal(): bool

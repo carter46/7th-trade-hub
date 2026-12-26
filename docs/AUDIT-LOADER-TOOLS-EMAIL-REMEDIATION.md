@@ -169,15 +169,15 @@ flowchart TD
 | `wallet.deposit_credited` | Gateway/admin confirms; `WalletService::credit()`; replaces legacy `wallet.funded` label | **Distinct from submit** |
 | `wallet.withdrawal_requested` | User creates withdrawal request | |
 | `wallet.withdrawal_completed` | Payout succeeds (existing `WalletWithdrawalCompleted`) | Rename type from `wallet.withdrawal_completed` (keep event class) |
-| `wallet.withdrawal_failed` | Monnify/reconcile marks failed | |
-| `wallet.withdrawal_expired` | Monnify `EXPIRED` / timeout | |
+| `wallet.withdrawal_failed` | Payout reconcile marks failed | |
+| `wallet.withdrawal_expired` | Payout `EXPIRED` / timeout | |
 | `wallet.withdrawal_reversed` | Late reversal after completion | |
 | `crypto.deposit_detected` | Blockchain detect | Enable mail channel |
 | `crypto.deposit_matched` | Match confirmed | Enable mail channel |
 | `crypto.deposit_unmatched` | No match | Enable mail channel |
 | `treasury.balance_alert` | Unexpected balance change | Enable mail channel |
-| `payment.gateway_unmatched` | Monnify webhook: unknown reference | |
-| `payment.amount_mismatch` | Monnify webhook: amount mismatch | |
+| `payment.gateway_unmatched` | Kora Pay webhook: unknown reference | |
+| `payment.amount_mismatch` | Kora Pay webhook: amount mismatch | |
 | `payment.disbursement_failed` | Disbursement failed | |
 | `payment.disbursement_reversed` | Disbursement reversed | |
 | `escrow.disputed` | Existing | Already Billing profile |
@@ -278,7 +278,7 @@ sequenceDiagram
 - **`wallet.deposit_submitted`** â€” money was **requested**, not received. Finance must not confuse with credit.
 - **`wallet.deposit_credited`** â€” money actually credited. Migrate from legacy type name `wallet.funded` in `NotifyAdmins` for clarity (keep `WalletFunded` event class).
 
-Monnify auto-credit path: only `wallet.deposit_credited` (no submit event unless manual flow).
+Kora Pay auto-credit path: only `wallet.deposit_credited` (no submit event unless manual flow).
 
 ---
 
@@ -329,7 +329,7 @@ For **each** outgoing admin and user notification, verify and document:
 | Status | Pending vs completed vs failed â€” accurate wording |
 | **Excluded** | No passwords, API keys, internal notes, provider secrets |
 
-**Example exclusions:** Withdrawal email must not expose auth credentials or Monnify internal refs beyond what's needed for ops.
+**Example exclusions:** Withdrawal email must not expose auth credentials or payment-provider internal refs beyond what's needed for ops.
 
 Deliverable: content checklist table in final audit report, one row per notification type.
 
@@ -459,7 +459,7 @@ Add nullable `notify_to_email` to `email_identities`. Admin Settings UI field: "
 | `WithdrawalReversed` (new) | `wallet.withdrawal_reversed` | webhook | Yes |
 | `OrderCompleted` | `order.*` derived from items | all checkout paths | Yes |
 | `UserRegistered` | `user.registered` | auth controllers | Yes |
-| Monnify webhook issues | `payment.gateway_unmatched`, `payment.amount_mismatch`, `payment.disbursement_failed` | `MonnifyWebhookProcessor` | Yes |
+| Kora Pay webhook issues | `payment.gateway_unmatched`, `payment.amount_mismatch`, `payment.disbursement_failed` | `KoraWebhookProcessor` | Yes |
 
 Register new events in [`AppServiceProvider`](app/Providers/AppServiceProvider.php).
 
@@ -625,7 +625,7 @@ Use exactly: **PASS â€” verified by automated test** | **PASS â€” veri
 | Withdrawal requested | `wallet.withdrawal_requested` | Billing | Yes | Yes | `WithdrawalRequested` → `WithdrawalController` |
 | Withdrawal completed | `wallet.withdrawal_completed` | Billing | Yes | Yes | `WalletWithdrawalCompleted` |
 | Withdrawal failed/expired/reversed | `wallet.withdrawal_*` | Billing | Yes | Yes | `WithdrawalPayoutFailed` → `WalletService::failWithdrawalPayout` |
-| Gateway unmatched | `payment.gateway_unmatched` | Billing | Yes | Yes | `AdminPaymentAlertNotifier` → `MonnifyWebhookProcessor` |
+| Gateway unmatched | `payment.gateway_unmatched` | Billing | Yes | Yes | `AdminPaymentAlertNotifier` → `KoraWebhookProcessor` |
 | Amount mismatch | `payment.amount_mismatch` | Billing | Yes | Yes | `AdminPaymentAlertNotifier` |
 | Disbursement failed | `payment.disbursement_failed` | Billing | Yes | Yes | `AdminPaymentAlertNotifier` |
 | Crypto/treasury | `crypto.*` / `treasury.*` | Billing | Yes | Yes | `AdminNotificationChannels::FINANCE` on monitor services |

@@ -395,8 +395,8 @@ class DiscoverServicesController extends Controller
         }
 
         if ($order->payment_method === 'gateway' && in_array($order->status, ['pending', 'processing'], true)) {
-            if (! filled($order->checkout_url)) {
-                return back()->withInput()->with('error', 'Unable to start payment gateway checkout.');
+            if (! filled($order->checkout_url) || ! \App\Modules\Wallet\Payments\Kora\KoraClient::checkoutUrlIsSafe((string) $order->checkout_url)) {
+                return back()->withInput()->with('error', 'Unable to start Kora Pay checkout.');
             }
 
             return redirect()->away($order->checkout_url);
@@ -434,7 +434,8 @@ class DiscoverServicesController extends Controller
 
     public function paymentCallback(Request $request, string $slug): RedirectResponse
     {
-        $paymentReference = $request->string('paymentReference')->toString()
+        $paymentReference = $request->string('reference')->toString()
+            ?: $request->string('paymentReference')->toString()
             ?: $request->string('payment_reference')->toString();
 
         if ($paymentReference === '') {
@@ -455,21 +456,15 @@ class DiscoverServicesController extends Controller
                 ->with('error', 'Order not found for this payment.');
         }
 
-        try {
-            $rail = app(\App\Modules\Wallet\Payments\Contracts\PaymentRailInterface::class);
-            $verified = $rail->verifyTransaction($paymentReference);
-            $status = strtoupper((string) ($verified['paymentStatus'] ?? ''));
-            $amountPaid = (string) ($verified['amountPaid'] ?? '0');
-
-            if (in_array($status, ['PAID', 'SUCCESS', 'COMPLETED'], true)
-                && bccomp($amountPaid, (string) $order->total_amount, 2) === 0) {
-                $order = $this->checkoutService->fulfillPaidGatewayOrder($order);
+        if ($order->payment_method === 'gateway' && $order->payment_provider === 'korapay') {
+            try {
+                $order = $this->checkoutService->settleGatewayOrder($order);
+            } catch (\Throwable $e) {
+                Log::warning('Platform gateway callback verify failed', [
+                    'order_id' => $order->id,
+                    'message' => $e->getMessage(),
+                ]);
             }
-        } catch (\Throwable $e) {
-            Log::warning('Platform gateway callback verify failed', [
-                'order_id' => $order->id,
-                'message' => $e->getMessage(),
-            ]);
         }
 
         $order->refresh();

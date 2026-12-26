@@ -55,8 +55,9 @@ class WalletFunding extends Model
     {
         return match ((string) $this->method) {
             'crypto' => 'Legacy credit',
-            'monnify_checkout' => 'Card / bank checkout',
-            'monnify_reserved' => 'Reserved account',
+            'korapay_checkout' => 'Kora Pay checkout',
+            'monnify_checkout' => 'Previous card / bank checkout',
+            'monnify_reserved' => 'Previous reserved account',
             'bank', 'bank_transfer' => 'Bank transfer',
             default => ucfirst(str_replace('_', ' ', (string) $this->method)),
         };

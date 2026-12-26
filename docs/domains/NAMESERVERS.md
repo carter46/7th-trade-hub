@@ -58,7 +58,7 @@ They are also the **required nameservers** for **Connect existing domain** owner
 1. Checkout: customer enters a full FQDN → **Check Domain** runs `DomainDnsLookupService` (public NS records via `dns_get_record`).
 2. UI shows current NS + required platform defaults from config.
 3. Customer acknowledges they will update NS, then pays (no registration fee, no registrar call).
-4. A `domain_connections` row is created with `verification_status=pending` **only after the order is paid** (wallet immediately; gateway after Monnify fulfillment). Unpaid gateway checkouts do not claim the FQDN.
+4. A `domain_connections` row is created with `verification_status=pending` **only after the order is paid** (wallet immediately; gateway after Kora Pay fulfillment). Unpaid gateway checkouts do not claim the FQDN.
 5. **My Domains** lists paid connections; **Check status** re-queries public DNS and marks `verified` when all required platform NS are present.
 6. Active claims use a unique `claim_key` (= FQDN) so concurrent checkouts cannot double-claim the same domain.
 

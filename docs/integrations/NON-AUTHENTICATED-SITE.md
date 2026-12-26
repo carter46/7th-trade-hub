@@ -40,12 +40,14 @@ Defaults (configurable in the sample):
 
 | Constant | Default | Meaning |
 | -------- | ------- | ------- |
-| `MAX_TRUST_AGE` | 24 hours | After this, online local state is not trusted without Hub |
+| `MAX_TRUST_AGE` | 24 hours | After this, page-load reconciliation tries Hub again (does **not** shut down an active site with a future `expires_at`) |
 | `FALLBACK_RECONCILE_INTERVAL` | 15 minutes | Min time between Hub GET attempts |
 
 ### Online vs offline (enforcement)
 
-Only Hub status **`active`** (and not past `expires_at` / trust age) is online. Everything else — including `pending_setup`, `expired`, `suspended`, `cancelled`, `inactive`, and unknown values — is offline.
+Only Hub status **`active`** (and not past `expires_at`) is online. Everything else — including `pending_setup`, `expired`, `suspended`, `cancelled`, `inactive`, and unknown values — is offline.
+
+**Hub downtime must not look like expiry.** If local status is `active` and `expires_at` is still in the future, keep serving even when Hub is unreachable or slow. Do **not** show “subscription expired” / “session expired” for Hub connectivity failures.
 
 When applying push or fallback snapshots, compare `subscription.updated_at` (and `expires_at` when timestamps tie). **Never** let an older `active` overwrite a newer offline status. The sample uses a file lock around fallback throttle so concurrent visitors do not stampede Hub.
 
@@ -58,18 +60,18 @@ Subscription sync payloads may omit `identity` when the tool has no admin email;
 | Local status already offline | Stay offline |
 | Status is not `active` | Offline |
 | `expires_at` in the past | Offline even if status still says `active` |
-| Online + `last_synced_at` within trust age + Hub down | Keep serving active (short window) |
-| Online + `last_synced_at` older than trust age + Hub down | **Fail closed** (shutdown UI) |
-| No local state + Hub down | **Fail closed** until first successful sync |
+| Online (`active`) + future `expires_at` + Hub down/slow | **Keep serving** (retry Hub on the reconcile throttle) |
+| No local state + Hub down | Temporary unavailable UI (not “expired”) until first successful sync |
 
 ### Shutdown UI (everyone — no admin login)
 
-| Hub `status` | Message | CTA |
-| ------------ | ------- | --- |
-| `expired` | Subscription expired — renew on 7th Trade Hub | `{HUB}/login` |
-| `cancelled` | Subscription cancelled — contact support | `{HUB}/help` |
-| `suspended` | Site suspended — contact support | `{HUB}/help` |
-| `inactive` | Site inactive — contact support | `{HUB}/help` |
+| Reason | Message | CTA |
+| ------ | ------- | --- |
+| Never synced / cannot reach Hub for first sync | Temporarily unavailable — try again shortly | `{HUB}/help` |
+| Hub `expired` or past `expires_at` | Subscription expired — renew on 7th Trade Hub | `{HUB}/login` |
+| Hub `cancelled` | Subscription cancelled — contact support | `{HUB}/help` |
+| Hub `suspended` | Site suspended — contact support | `{HUB}/help` |
+| Hub `inactive` | Site inactive — contact support | `{HUB}/help` |
 
 ## Developer handoff checklist
 

@@ -341,8 +341,8 @@
                                    :class="paymentMethod === 'gateway' ? 'border-primary bg-primary/5' : 'hover:border-primary/40'">
                                 <input type="radio" name="payment_method" value="gateway" x-model="paymentMethod" class="mt-1 accent-primary" @checked($defaultMethod === 'gateway')>
                                 <span>
-                                    <span class="block text-sm font-medium text-text-primary">Pay directly</span>
-                                    <span class="block text-xs text-text-muted">Card or instant transfer (Monnify)</span>
+                                    <span class="block text-sm font-medium text-text-primary">Pay with Kora Pay</span>
+                                    <span class="block text-xs text-text-muted">Card or instant transfer</span>
                                 </span>
                             </label>
                         @endif

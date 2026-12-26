@@ -29,13 +29,14 @@ Manual verification on staging:
 - [ ] Bank deposit → admin approve → balance credited
 - [ ] Buy a platform service with the wallet → order in My Orders
 - [ ] Admin fulfils the order (or confirms a manual bank transfer order)
-- [ ] Withdrawal → admin approve
+- [ ] Fund wallet with Kora Pay test checkout
+- [ ] Confirm withdrawals are unavailable
 
-## Monnify disbursements (withdrawals)
+## Kora Pay
 
-- [ ] With MFA enabled (default): after admin **Approve & send**, enter the Monnify OTP on **Admin → Withdrawals → detail** (not the Monnify dashboard UI).
-- [ ] If Monnify summary status is `EXPIRED`, do **not** reuse an old OTP — use **Retry payout** for a new `WPO-*` reference.
-- [ ] Optional production automation: email Monnify support to disable disbursement MFA and whitelist server IP (user password + email OTP on withdrawal requests still required).
+- [ ] Save the Kora Pay secret key in Admin → Settings → Payments and enable it.
+- [ ] Set the webhook URL to `/webhooks/korapay`.
+- [ ] Run one test order and one test wallet funding, then confirm the webhook or return page credits only after verification.
 
 ## Operations
 

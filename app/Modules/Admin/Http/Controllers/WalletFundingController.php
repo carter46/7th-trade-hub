@@ -34,43 +34,7 @@ class WalletFundingController extends Controller
 
     public function approve(WalletFunding $funding, Request $request): RedirectResponse
     {
-        if ($funding->method === 'bank') {
-            return back()->with('error', __('Manual bank wallet deposits are no longer accepted. Use gateway funding or confirm an order payment under Orders.'));
-        }
-
-        $walletBefore = $funding->wallet?->replicate();
-
-        try {
-            $this->walletService->creditFromFunding(
-                $funding,
-                auth()->id(),
-                $request->ip(),
-                substr((string) $request->userAgent(), 0, 255),
-                $request->input('reason', 'Bank deposit verified'),
-            );
-        } catch (\InvalidArgumentException $e) {
-            if ($funding->fresh()->status === 'approved') {
-                return back()->with('status', __('Deposit already approved.'));
-            }
-
-            return back()->with('error', $e->getMessage());
-        }
-
-        $funding->refresh();
-        $walletAfter = $funding->wallet;
-
-        $this->financialAudit->logMoneyAction(
-            auth()->id(),
-            'funding.approved',
-            $funding,
-            $walletBefore,
-            $walletAfter,
-            $request->ip(),
-            $request->userAgent(),
-            $request->header('X-Request-Id'),
-        );
-
-        return back()->with('status', __('Deposit approved and wallet credited.'));
+        return back()->with('error', __('Wallet funding is credited only after Kora Pay verification. Use Reconciliation to re-check a payment.'));
     }
 
     public function reject(WalletFunding $funding, Request $request): RedirectResponse

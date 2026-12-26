@@ -37,9 +37,7 @@ class WithdrawalRejectTest extends TestCase
         ]);
 
         app(WalletService::class)->lockForWithdrawal($withdrawal);
-        $this->actingAs($admin)->post(route('admin.withdrawals.approve', $withdrawal), [
-            'confirm_send' => '1',
-        ]);
+        app(WalletService::class)->debitForWithdrawal($withdrawal->fresh(), $admin->id);
 
         $balanceAfterApprove = (float) $wallet->fresh()->balance;
 

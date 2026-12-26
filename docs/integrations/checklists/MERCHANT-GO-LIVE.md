@@ -16,7 +16,7 @@
 - [ ] Health (and owned sync) respond during customer maintenance/shutdown UI
 - [ ] Subscription sync verifies signature (owned tools) and persists local state from Hub **push**
 - [ ] Throttled fallback reconciliation only when local state is missing/stale (not required cron every 5–15 min)
-- [ ] Fail-closed when `expires_at` past or `last_synced_at` older than max trust age and Hub unreachable
+- [ ] Offline when `expires_at` past or Hub status offline; keep serving when Hub unreachable if local `active` + future `expires_at`; never show “expired” for Hub downtime
 - [ ] Shutdown UI blocks public pages and end users with the generic session-expired message when offline (authenticated sites)
 - [ ] After **regular admin** password login: status-specific copy (`expired` → Hub `/login` renew; `cancelled` / `suspended` / `inactive` → Hub `/help`)
 - [ ] Non-authenticated sites: public shutdown overlay with Hub CTAs ([NON-AUTHENTICATED-SITE.md](../NON-AUTHENTICATED-SITE.md))

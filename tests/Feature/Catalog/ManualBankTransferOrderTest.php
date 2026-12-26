@@ -7,12 +7,14 @@ use App\Enums\PlatformProductType;
 use App\Models\Order;
 use App\Models\PlatformProductVariant;
 use App\Models\SystemSetting;
+use App\Models\ProductType;
 use App\Models\User;
 use App\Models\Wallet;
 use App\Modules\Wallet\Services\WalletService;
 use App\Services\Communications\Email\EmailService;
 use App\Services\Communications\Email\SendResult;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
 use Mockery;
 use Tests\TestCase;
@@ -32,10 +34,14 @@ class ManualBankTransferOrderTest extends TestCase
 
     private function seedSimpleProduct(): \App\Models\PlatformProduct
     {
+        Artisan::call('catalog:backfill-hierarchy');
+        $service = ProductType::query()->where('slug', 'vpn')->firstOrFail();
+
         $product = $this->forceCreatePlatformProduct([
             'title' => 'Test Hosting',
             'slug' => 'test-hosting-'.Str::lower(Str::random(4)),
             'product_type' => PlatformProductType::Vpn,
+            'product_type_id' => $service->id,
             'status' => PlatformProductStatus::Published,
             'base_price' => 2500,
             'sort_order' => 1,

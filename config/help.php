@@ -50,7 +50,7 @@ return [
     'faqs' => [
         [
             'q' => 'How do I fund my wallet?',
-            'a' => 'Open Wallet in your dashboard and choose Fund wallet. Pay through Monnify checkout or transfer to your reserved account; your NGN balance updates once the payment is confirmed.',
+            'a' => 'Open Wallet in your dashboard and choose Fund wallet. Pay through Kora Pay checkout; your NGN balance updates once the payment is confirmed.',
             'article' => 'billing-wallets-payments',
             'section' => 'funding',
         ],

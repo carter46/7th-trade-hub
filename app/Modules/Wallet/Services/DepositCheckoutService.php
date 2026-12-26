@@ -6,8 +6,9 @@ use App\Models\PaymentTimelineEvent;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Models\WalletFunding;
-use App\Modules\Wallet\Payments\Contracts\PaymentRailInterface;
-use App\Modules\Wallet\Payments\Monnify\MonnifyPaymentRail;
+use App\Modules\Wallet\Payments\Kora\KoraCheckout;
+use App\Modules\Wallet\Payments\Kora\KoraClient;
+use App\Services\Notifications\AdminPaymentAlertNotifier;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -15,27 +16,14 @@ use InvalidArgumentException;
 class DepositCheckoutService
 {
     public function __construct(
-        private PaymentRailInterface $rail,
+        private KoraCheckout $kora,
         private WalletService $wallets,
-        private MonnifyPaymentRail $monnify,
+        private AdminPaymentAlertNotifier $paymentAlerts,
     ) {}
 
-    public function monnifyEnabled(): bool
+    public function checkoutEnabled(): bool
     {
-        return $this->rail->isConfigured();
-    }
-
-    public function reservedAccountsAllowed(User $user): bool
-    {
-        if (! SystemSetting::kycRequired()) {
-            $meta = \App\Models\IntegrationProvider::forProvider(\App\Models\IntegrationProvider::MONNIFY)->meta ?? [];
-
-            return (bool) ($meta['reserved_accounts_without_kyc'] ?? false);
-        }
-
-        $minLevel = SystemSetting::kycRequiredLevel('reserved_account', 1);
-
-        return (int) $user->kyc_level >= $minLevel;
+        return $this->kora->isConfigured();
     }
 
     public function assertDepositKyc(User $user): void
@@ -60,7 +48,7 @@ class DepositCheckoutService
 
         $this->assertDepositKyc($user);
 
-        if (! $this->monnifyEnabled()) {
+        if (! $this->checkoutEnabled()) {
             throw new InvalidArgumentException('Card/transfer checkout is not available right now.');
         }
 
@@ -69,16 +57,15 @@ class DepositCheckoutService
             throw new InvalidArgumentException('Amount is below the minimum deposit.');
         }
 
-        return DB::transaction(function () use ($user, $amount, $redirectUrl) {
+        $amountStr = number_format($amount, 2, '.', '');
+
+        $funding = DB::transaction(function () use ($user, $amountStr) {
             $open = WalletFunding::query()
                 ->where('user_id', $user->id)
-                ->where('method', 'monnify_checkout')
+                ->where('method', 'korapay_checkout')
+                ->where('provider', 'korapay')
                 ->whereIn('status', ['pending', 'processing'])
-                ->where('amount', $amount)
-                ->where(function ($q) {
-                    $q->whereNull('checkout_expires_at')
-                        ->orWhere('checkout_expires_at', '>', now());
-                })
+                ->where('amount', $amountStr)
                 ->lockForUpdate()
                 ->latest('id')
                 ->first();
@@ -87,184 +74,129 @@ class DepositCheckoutService
                 return $open;
             }
 
+            if ($open && filled($open->provider_payment_reference)) {
+                return $open;
+            }
+
             $paymentReference = 'DEP-'.strtoupper((string) Str::ulid());
 
             $funding = WalletFunding::create([
                 'user_id' => $user->id,
                 'wallet_id' => $user->wallet->id,
-                'method' => 'monnify_checkout',
-                'amount' => $amount,
+                'method' => 'korapay_checkout',
+                'amount' => $amountStr,
                 'currency' => 'NGN',
                 'status' => 'pending',
                 'internal_status' => 'pending',
-                'provider' => 'monnify',
+                'provider' => 'korapay',
                 'provider_payment_reference' => $paymentReference,
                 'reference' => $paymentReference,
             ]);
 
             PaymentTimelineEvent::record($funding, 'created', 'Created');
 
-            $init = $this->rail->initializeCheckout([
-                'amount' => $amount,
-                'paymentReference' => $paymentReference,
-                'customerName' => $user->name,
-                'customerEmail' => $user->email,
-                'redirectUrl' => $redirectUrl,
-                'paymentDescription' => 'Wallet funding '.$paymentReference,
-            ]);
-
-            $funding->update([
-                'checkout_url' => $init['checkoutUrl'],
-                'provider_transaction_reference' => $init['transactionReference'],
-                'checkout_expires_at' => now()->addMinutes(40),
-                'internal_status' => 'processing',
-                'status' => 'processing',
-                'provider_status' => 'PENDING',
-            ]);
-
-            PaymentTimelineEvent::record($funding, 'sent_to_provider', 'Sent to Monnify');
-
-            return $funding->fresh();
+            return $funding;
         });
+
+        if (in_array($funding->status, ['approved'], true) || $funding->internal_status === 'completed') {
+            return $funding;
+        }
+
+        if (filled($funding->checkout_url) && ! $funding->isCheckoutExpired() && KoraClient::checkoutUrlIsSafe((string) $funding->checkout_url)) {
+            return $funding;
+        }
+
+        if ($funding->isCheckoutExpired() && filled($funding->provider_payment_reference)) {
+            try {
+                $verified = $this->kora->verify((string) $funding->provider_payment_reference);
+            } catch (\App\Modules\Wallet\Payments\Kora\KoraApiException $e) {
+                if (! $e->notFound()) {
+                    return $funding;
+                }
+                $verified = null;
+            }
+
+            if (is_array($verified) && $verified['status'] === 'success') {
+                return $this->completeFromReturn((string) $funding->provider_payment_reference, (int) $user->id);
+            }
+
+            if (is_array($verified) && ! $this->kora->isFailedStatus($verified['status'])) {
+                return $funding;
+            }
+
+            $nextReference = 'DEP-'.strtoupper((string) Str::ulid());
+            $funding->update([
+                'provider_payment_reference' => $nextReference,
+                'reference' => $nextReference,
+                'checkout_url' => null,
+            ]);
+            $funding->refresh();
+        }
+
+        $init = $this->kora->initialize([
+            'amount' => $amountStr,
+            'paymentReference' => (string) $funding->provider_payment_reference,
+            'customerName' => $user->name,
+            'customerEmail' => $user->email,
+            'redirectUrl' => $redirectUrl,
+            'paymentDescription' => 'Wallet funding '.$funding->reference,
+        ]);
+
+        $funding->update([
+            'checkout_url' => $init['checkoutUrl'],
+            'provider_transaction_reference' => $init['transactionReference'],
+            'checkout_expires_at' => now()->addMinutes(40),
+            'internal_status' => 'processing',
+            'status' => 'processing',
+            'provider_status' => 'pending',
+        ]);
+
+        PaymentTimelineEvent::record($funding, 'sent_to_provider', 'Sent to Kora Pay');
+
+        return $funding->fresh();
     }
 
-    public function completeFromReturn(string $paymentReference): WalletFunding
+    public function completeFromReturn(string $paymentReference, ?int $userId = null): WalletFunding
     {
-        $funding = WalletFunding::query()
-            ->where('provider_payment_reference', $paymentReference)
-            ->firstOrFail();
+        $query = WalletFunding::query()->where('provider_payment_reference', $paymentReference);
+        if ($userId !== null) {
+            $query->where('user_id', $userId);
+        }
+
+        $funding = $query->firstOrFail();
+
+        if ($funding->provider !== 'korapay') {
+            throw new InvalidArgumentException('This deposit cannot be verified with Kora Pay.');
+        }
 
         if ($funding->status === 'approved' || $funding->internal_status === 'completed') {
             return $funding;
         }
 
-        $verified = $this->rail->verifyTransaction($paymentReference);
-        $status = strtoupper((string) ($verified['paymentStatus'] ?? ''));
-        $amountPaid = (string) ($verified['amountPaid'] ?? '0');
-
+        $verified = $this->kora->verify($paymentReference);
         $funding->update([
-            'provider_status' => $status,
-            'provider_transaction_reference' => $verified['transactionReference'] ?? $funding->provider_transaction_reference,
+            'provider_status' => $verified['status'],
+            'provider_transaction_reference' => $verified['reference'] ?: $funding->provider_transaction_reference,
         ]);
 
-        if (! in_array($status, ['PAID', 'SUCCESS', 'COMPLETED'], true)) {
-            return $funding;
+        if ($verified['status'] !== 'success') {
+            return $funding->fresh();
         }
 
-        if (bccomp($amountPaid, (string) $funding->amount, 2) !== 0) {
+        if (! $this->kora->matchesExpectedPayment($verified, $paymentReference, (string) $funding->amount)) {
+            $this->paymentAlerts->amountMismatch(
+                'Kora Pay wallet funding '.$funding->reference,
+                (string) $funding->amount,
+                (string) ($verified['amount_paid'] ?? $verified['amount_accepted'] ?? $verified['amount']),
+                ['funding_id' => $funding->id, 'reference' => $paymentReference],
+            );
+
             throw new InvalidArgumentException('Paid amount does not match funding amount.');
         }
 
-        PaymentTimelineEvent::record($funding, 'verified', 'Payment verified with Monnify');
+        PaymentTimelineEvent::record($funding, 'verified', 'Payment verified with Kora Pay');
         $this->wallets->creditFromFunding($funding);
 
         return $funding->fresh();
-    }
-
-    /**
-     * @return array{accountNumber: string, bankName: string, accountReference: string}
-     */
-    public function ensureReservedAccount(User $user): array
-    {
-        if (! $this->reservedAccountsAllowed($user)) {
-            throw new InvalidArgumentException('Complete KYC to get a reserved deposit account.');
-        }
-
-        if (! $this->monnifyEnabled()) {
-            throw new InvalidArgumentException('Reserved accounts are not available right now.');
-        }
-
-        $wallet = $user->wallet;
-        if (! $wallet) {
-            throw new InvalidArgumentException('Create a wallet first.');
-        }
-
-        if (filled($wallet->reserved_account_number)) {
-            return [
-                'accountNumber' => (string) $wallet->reserved_account_number,
-                'bankName' => (string) $wallet->reserved_bank_name,
-                'accountReference' => (string) $wallet->reserved_account_reference,
-            ];
-        }
-
-        $accountReference = 'RA-'.$user->id.'-'.Str::lower(Str::random(8));
-        $body = $this->monnify->createReservedAccount([
-            'accountReference' => $accountReference,
-            'accountName' => $user->name,
-            'customerEmail' => $user->email,
-        ]);
-
-        $accounts = $body['accounts'] ?? [];
-        $first = $accounts[0] ?? null;
-        $accountNumber = (string) ($first['accountNumber'] ?? $body['accountNumber'] ?? '');
-        $bankName = (string) ($first['bankName'] ?? $body['bankName'] ?? '');
-
-        $wallet->update([
-            'reserved_account_number' => $accountNumber,
-            'reserved_bank_name' => $bankName,
-            'reserved_account_reference' => $accountReference,
-        ]);
-
-        return [
-            'accountNumber' => $accountNumber,
-            'bankName' => $bankName,
-            'accountReference' => $accountReference,
-        ];
-    }
-
-    /**
-     * Credit from reserved-account webhook when paymentReference is not a checkout DEP- ref.
-     */
-    public function creditReservedPayment(array $verified): ?WalletFunding
-    {
-        $accountNumber = (string) data_get($verified, 'destinationAccountInformation.accountNumber')
-            ?: (string) data_get($verified, 'accountDetails.accountNumber', '');
-        $paymentReference = (string) ($verified['paymentReference'] ?? '');
-        $amountPaid = (string) ($verified['amountPaid'] ?? '0');
-
-        if ($paymentReference === '' || bccomp($amountPaid, '0', 2) <= 0) {
-            return null;
-        }
-
-        $existing = WalletFunding::where('provider_payment_reference', $paymentReference)->first();
-        if ($existing) {
-            if ($existing->internal_status !== 'completed') {
-                $this->wallets->creditFromFunding($existing);
-            }
-
-            return $existing;
-        }
-
-        $wallet = null;
-        if ($accountNumber !== '') {
-            $wallet = \App\Models\Wallet::where('reserved_account_number', $accountNumber)->first();
-        }
-
-        if (! $wallet) {
-            return null;
-        }
-
-        $funding = WalletFunding::create([
-            'user_id' => $wallet->user_id,
-            'wallet_id' => $wallet->id,
-            'method' => 'monnify_reserved',
-            'amount' => $amountPaid,
-            'currency' => 'NGN',
-            'status' => 'processing',
-            'internal_status' => 'processing',
-            'provider' => 'monnify',
-            'provider_payment_reference' => $paymentReference,
-            'provider_transaction_reference' => $verified['transactionReference'] ?? null,
-            'provider_status' => $verified['paymentStatus'] ?? 'PAID',
-            'reference' => $paymentReference,
-            'reserved_account_number' => $wallet->reserved_account_number,
-            'reserved_bank_name' => $wallet->reserved_bank_name,
-            'reserved_account_reference' => $wallet->reserved_account_reference,
-        ]);
-
-        PaymentTimelineEvent::record($funding, 'created', 'Reserved account payment');
-        $this->wallets->creditFromFunding($funding);
-
-        return $funding;
     }
 }

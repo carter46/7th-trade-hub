@@ -3,16 +3,9 @@
 @section('title', 'Withdrawals')
 
 @section('content')
-@php
-    $monnifyEnv = null;
-    if ($monnifyEnabled ?? false) {
-        $provider = \App\Models\IntegrationProvider::forProvider(\App\Models\IntegrationProvider::MONNIFY);
-        $monnifyEnv = (string) ($provider->meta['environment'] ?? 'sandbox');
-    }
-@endphp
 <x-layout.page
     title="Withdrawals"
-    subtitle="Approve and send payouts to verified bank snapshots."
+    subtitle="Withdrawals are disabled. Open requests can be rejected so locked funds return to the user."
     width="full"
     :breadcrumb="[
         ['Admin', route('admin')],
@@ -31,16 +24,11 @@
         <x-dashboard.alert type="danger">{{ session('error') }}</x-dashboard.alert>
     @endif
 
-    @if ($monnifyEnabled && $merchantBalance !== null)
-        <x-dashboard.alert type="info" class="mb-4">
-            Merchant disbursement balance: <strong>₦{{ number_format($merchantBalance, 2) }}</strong>
-            @if ($monnifyEnv === 'sandbox')
-                <span class="block mt-1 text-xs">Sandbox mode: payouts use Monnify test disbursements. Status should move to processing or completed after approve; errors appear above.</span>
-            @endif
-        </x-dashboard.alert>
-    @endif
+    <x-dashboard.alert type="warning" class="mb-4">
+        New withdrawals are disabled. Reject an open request to return locked wallet funds.
+    </x-dashboard.alert>
 
-    <x-dashboard.table :empty="$withdrawals->isEmpty()" empty-title="No withdrawals" empty-description="Pending bank withdrawal requests will appear here." empty-icon="withdraw" striped :min-height="false">
+    <x-dashboard.table :empty="$withdrawals->isEmpty()" empty-title="No withdrawals" empty-description="Past withdrawal requests will appear here." empty-icon="withdraw" striped :min-height="false">
         <x-slot:head>
             <x-dashboard.th>User</x-dashboard.th>
             <x-dashboard.th>Amount</x-dashboard.th>
@@ -66,32 +54,13 @@
                     @if ($w->internal_status)
                         <div class="text-xs text-text-muted mt-1">{{ $w->internal_status }}</div>
                     @endif
-                    @if ($w->needsProviderAuthorization())
-                        <div class="mt-1 text-xs font-medium text-amber-600">Needs Monnify OTP</div>
-                    @endif
                 </x-dashboard.td>
                 <x-dashboard.td>
-                    @if ($w->status === 'pending' || $w->internal_status === 'pending_review')
-                        <div class="flex flex-wrap gap-2">
-                            <form method="POST" action="{{ route('admin.withdrawals.approve', $w) }}">
-                                @csrf
-                                <input type="hidden" name="confirm_send" value="1">
-                                <x-dashboard.button type="submit" size="sm" variant="primary">Approve</x-dashboard.button>
-                            </form>
-                            <form method="POST" action="{{ route('admin.withdrawals.reject', $w) }}">
-                                @csrf
-                                <x-dashboard.button type="submit" size="sm" variant="danger">Reject</x-dashboard.button>
-                            </form>
-                        </div>
-                    @elseif ($w->status === 'failed' || $w->internal_status === 'failed')
-                        <form method="POST" action="{{ route('admin.withdrawals.retry', $w) }}">
+                    @if (! $w->isTerminal())
+                        <form method="POST" action="{{ route('admin.withdrawals.reject', $w) }}">
                             @csrf
-                            <x-dashboard.button type="submit" size="sm" variant="secondary">Retry payout</x-dashboard.button>
+                            <x-dashboard.button type="submit" size="sm" variant="danger">Reject</x-dashboard.button>
                         </form>
-                    @elseif ($w->needsProviderAuthorization())
-                        <a href="{{ route('admin.withdrawals.show', $w) }}" class="inline-block">
-                            <x-dashboard.button size="sm" variant="primary">Enter Monnify OTP</x-dashboard.button>
-                        </a>
                     @endif
                 </x-dashboard.td>
             </tr>

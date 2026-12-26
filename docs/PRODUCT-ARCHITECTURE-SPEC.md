@@ -28,11 +28,11 @@ Modules interact via services and events only. See [TWO-CATALOG.md](TWO-CATALOG.
 2. Complete profile → submit KYC Level 1
 3. Admin approves KYC
 4. User clicks **Create Wallet** (payment provider subaccount provisioned)
-5. **Deposit** via Monnify checkout, reserved account or bank transfer
-6. NGN credited to wallet (automatically for Monnify, after admin approval for manual transfers)
-7. Browse services → buy with wallet, payment gateway or manual bank transfer
+5. **Deposit** via Kora Pay checkout
+6. NGN credited to wallet after Kora Pay verification
+7. Browse services → buy with wallet, Kora Pay or manual bank transfer
 8. Admin / provider fulfils the order → it appears in My Orders and My Tools
-9. View transaction history → withdraw to bank
+9. View transaction history. Withdrawals are disabled.
 10. Open support ticket (category required)
 
 ## KYC levels
@@ -49,9 +49,10 @@ Modules interact via services and events only. See [TWO-CATALOG.md](TWO-CATALOG.
 
 | UI | Internal method | v1 |
 |----|-----------------|-----|
-| Card / bank checkout | monnify_checkout | Yes |
-| Reserved account | monnify_reserved | Yes |
-| Bank Transfer | bank | Yes |
+| Kora Pay checkout | korapay_checkout | Yes |
+| Previous card / bank checkout | monnify_checkout | Historical only |
+| Previous reserved account | monnify_reserved | Historical only |
+| Bank Transfer | bank | Historical only |
 | *(legacy)* Sell Crypto | crypto | Removed — existing rows display as "Legacy credit" |
 
 ## Financial rules

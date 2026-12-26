@@ -54,7 +54,7 @@ Add this cron entry (cPanel → Cron Jobs):
 | Prune old read notifications | Weekly (Sun 03:00) | `app:prune-notifications` |
 | Prune expired support attachments | Hourly | `support:prune-attachments` |
 | Prune stale cache tags | Daily | `cache:prune-stale-tags` |
-| Monnify reconciliation | Every 5 min | `monnify:reconcile` |
+| Kora Pay reconciliation | Every 5 min | `korapay:reconcile` |
 | Roll up analytics KPIs | Hourly | `analytics:rollup-kpis` |
 | Prune analytics activity | Daily 04:00 | `analytics:prune-activity` |
 | Sync Google Analytics | Daily 05:00 | `analytics:sync-ga` |

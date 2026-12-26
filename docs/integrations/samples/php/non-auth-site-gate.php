@@ -26,7 +26,11 @@ const SEVENTH_TRADEHUB_CLIENT_ID = 'REPLACE_CLIENT_ID';
 const SEVENTH_TRADEHUB_CLIENT_SECRET = 'REPLACE_CLIENT_SECRET';
 const SEVENTH_TRADEHUB_WEBHOOK_SECRET = 'REPLACE_WEBHOOK_SECRET'; // optional for this gate
 
-/** Seconds: local "active" without a successful Hub sync is not trusted after this. */
+/**
+ * Seconds: after this, page-load reconciliation will try Hub again.
+ * Does NOT shut down an active site with a future expires_at just because Hub is unreachable —
+ * Hub downtime must not look like a subscription expiry.
+ */
 const SEVENTH_TRADEHUB_MAX_TRUST_AGE = 86400; // 24 hours
 
 /** Seconds: minimum gap between Hub GET reconciliation attempts. */
@@ -322,34 +326,43 @@ function seventh_tradehub_throttle_allows(?array $state): bool
 }
 
 /**
- * Enforcement: only explicit active (and not past expiry / stale trust) is online.
+ * Why the site is offline, or null when online.
+ *
+ * Hub unreachable / stale last_synced_at alone does NOT take an active site offline
+ * while expires_at is still in the future — otherwise Hub outages look like expiry.
+ *
+ * @param  array<string, mixed>|null  $state
+ * @return 'never_synced'|'status'|'past_expires'|null
+ */
+function seventh_tradehub_offline_reason(?array $state): ?string
+{
+    if ($state === null || ! isset($state['status'])) {
+        return 'never_synced';
+    }
+
+    $status = strtolower((string) $state['status']);
+    if ($status !== 'active') {
+        return 'status';
+    }
+
+    $expiresAt = $state['expires_at'] ?? null;
+    if (is_string($expiresAt) && $expiresAt !== '' && strtotime($expiresAt) < time()) {
+        return 'past_expires';
+    }
+
+    return null;
+}
+
+/**
+ * Enforcement: only explicit active (and not past expires_at) is online.
  * pending_setup, unknown, and all other statuses are offline.
+ * Hub downtime does not force offline while local active + future expires_at.
  *
  * @param  array<string, mixed>|null  $state
  */
 function seventh_tradehub_is_offline(?array $state): bool
 {
-    if ($state === null || ! isset($state['status'])) {
-        return true; // fail closed — never synced
-    }
-
-    $status = strtolower((string) $state['status']);
-    if ($status !== 'active') {
-        return true;
-    }
-
-    $expiresAt = $state['expires_at'] ?? null;
-    if (is_string($expiresAt) && $expiresAt !== '' && strtotime($expiresAt) < time()) {
-        return true; // fail closed on clock
-    }
-
-    $synced = isset($state['last_synced_at']) ? strtotime((string) $state['last_synced_at']) : false;
-    if ($synced === false || (time() - $synced) > SEVENTH_TRADEHUB_MAX_TRUST_AGE) {
-        // Stale active + no successful reconcile → fail closed
-        return true;
-    }
-
-    return false;
+    return seventh_tradehub_offline_reason($state) !== null;
 }
 
 /**
@@ -388,43 +401,56 @@ function seventh_tradehub_fetch_subscription_snapshot(): ?array
 function seventh_tradehub_render_shutdown(?array $state): void
 {
     $hub = rtrim(SEVENTH_TRADEHUB_HUB_URL, '/');
-    $status = strtolower((string) ($state['status'] ?? 'expired'));
+    $reason = seventh_tradehub_offline_reason($state);
+    $status = strtolower((string) ($state['status'] ?? ''));
 
-    [$message, $label, $url] = match ($status) {
-        'cancelled' => [
-            'This website subscription has been cancelled. Contact 7th Trade Hub support for help.',
+    // Never show “subscription expired” when Hub was simply unreachable / never synced.
+    if ($reason === 'never_synced') {
+        [$message, $label, $url] = [
+            'This website cannot verify its subscription right now. Please try again in a few minutes. If the problem continues, contact 7th Trade Hub support.',
             'Open Help Center',
             $hub.'/help',
-        ],
-        'suspended' => [
-            'This website has been suspended. Contact 7th Trade Hub support for help.',
-            'Open Help Center',
-            $hub.'/help',
-        ],
-        'inactive' => [
-            'This website is inactive. Contact 7th Trade Hub support for help.',
-            'Open Help Center',
-            $hub.'/help',
-        ],
-        'pending_setup' => [
-            'This website is not ready yet. Contact 7th Trade Hub support for help.',
-            'Open Help Center',
-            $hub.'/help',
-        ],
-        default => [
-            'Your website subscription has expired. Sign in to your 7th Trade Hub account to renew this website subscription.',
-            'Sign in to 7th Trade Hub',
-            $hub.'/login',
-        ],
-    };
+        ];
+    } else {
+        [$message, $label, $url] = match ($status) {
+            'cancelled' => [
+                'This website subscription has been cancelled. Contact 7th Trade Hub support for help.',
+                'Open Help Center',
+                $hub.'/help',
+            ],
+            'suspended' => [
+                'This website has been suspended. Contact 7th Trade Hub support for help.',
+                'Open Help Center',
+                $hub.'/help',
+            ],
+            'inactive' => [
+                'This website is inactive. Contact 7th Trade Hub support for help.',
+                'Open Help Center',
+                $hub.'/help',
+            ],
+            'pending_setup' => [
+                'This website is not ready yet. Contact 7th Trade Hub support for help.',
+                'Open Help Center',
+                $hub.'/help',
+            ],
+            default => [
+                // Real expiry: Hub status expired, or local clock past expires_at.
+                'Your website subscription has expired. Sign in to your 7th Trade Hub account to renew this website subscription.',
+                'Sign in to 7th Trade Hub',
+                $hub.'/login',
+            ],
+        };
+    }
+
+    $title = $reason === 'never_synced' ? 'Temporarily unavailable' : 'Website unavailable';
 
     header('HTTP/1.1 503 Service Unavailable');
     header('Content-Type: text/html; charset=UTF-8');
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-        .'<title>Subscription unavailable</title>'
+        .'<title>'.htmlspecialchars($title, ENT_QUOTES, 'UTF-8').'</title>'
         .'<style>body{font-family:system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem;line-height:1.5;color:#111}'
         .'a{color:#0b57d0}</style></head><body>'
-        .'<h1>Website unavailable</h1>'
+        .'<h1>'.htmlspecialchars($title, ENT_QUOTES, 'UTF-8').'</h1>'
         .'<p>'.htmlspecialchars($message, ENT_QUOTES, 'UTF-8').'</p>'
         .'<p><a href="'.htmlspecialchars($url, ENT_QUOTES, 'UTF-8').'" target="_blank" rel="noopener">'
         .htmlspecialchars($label, ENT_QUOTES, 'UTF-8').'</a></p>'

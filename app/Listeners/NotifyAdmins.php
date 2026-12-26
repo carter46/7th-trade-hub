@@ -199,9 +199,9 @@ class NotifyAdmins
 
         return [
             'type' => 'wallet.withdrawal_awaiting_provider_auth',
-            'title' => 'Withdrawal needs Monnify OTP',
+            'title' => 'Withdrawal needs payout review',
             'body' => sprintf(
-                'Withdrawal %s (₦%s) is pending Monnify authorization. Enter the OTP from your Monnify merchant email.',
+                'Withdrawal %s (₦%s) is still open. Reject it to return the locked funds.',
                 $event->providerPayoutReference,
                 number_format($event->amount, 2),
             ),

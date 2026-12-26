@@ -124,7 +124,7 @@ return [
             'nav' => 'Your first transaction',
             'title' => 'Your first transaction',
             'blocks' => [
-                ['type' => 'paragraph', 'content' => 'Fund your wallet through Monnify checkout or your reserved account, then buy a service from the catalog. Always confirm amounts and statuses in Transaction history.'],
+                ['type' => 'paragraph', 'content' => 'Fund your wallet through Kora Pay checkout, then buy a service from the catalog. Always confirm amounts and statuses in Transaction history.'],
                 ['type' => 'success', 'title' => 'Good first steps', 'content' => 'Start with a small bank deposit or a small service purchase so you can learn statuses (pending, approved, completed) safely.'],
             ],
         ],

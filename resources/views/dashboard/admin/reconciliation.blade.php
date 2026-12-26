@@ -5,15 +5,15 @@
 @section('content')
 <x-layout.page
     title="Reconciliation"
-    subtitle="Compare Monnify, webhooks, and ledger status."
+    subtitle="Compare Kora Pay, webhooks, and ledger status."
     width="full"
     :breadcrumb="[
         ['Admin', route('admin')],
         ['Reconciliation', null],
     ]"
 >
-    @if (! $monnifyEnabled)
-        <x-dashboard.alert type="warning" class="mb-4">Monnify is not enabled in Settings.</x-dashboard.alert>
+    @if (! $koraEnabled)
+        <x-dashboard.alert type="warning" class="mb-4">Kora Pay is not enabled in Settings.</x-dashboard.alert>
     @endif
 
     <x-dashboard.table :empty="$rows->isEmpty()" empty-title="Nothing to reconcile" empty-description="Stuck or mismatched payments will appear here." empty-icon="audit" striped>
@@ -21,7 +21,7 @@
             <x-dashboard.th>Reference</x-dashboard.th>
             <x-dashboard.th>User</x-dashboard.th>
             <x-dashboard.th>Amount</x-dashboard.th>
-            <x-dashboard.th>Monnify</x-dashboard.th>
+            <x-dashboard.th>Provider</x-dashboard.th>
             <x-dashboard.th>Ledger</x-dashboard.th>
             <x-dashboard.th>Webhook</x-dashboard.th>
             <x-dashboard.th>Difference</x-dashboard.th>
@@ -32,7 +32,7 @@
                 <x-dashboard.td class="font-medium text-sm">{{ $row['reference'] }}</x-dashboard.td>
                 <x-dashboard.td class="text-sm">{{ $row['user'] }}</x-dashboard.td>
                 <x-dashboard.td>₦{{ number_format($row['amount'], 2) }}</x-dashboard.td>
-                <x-dashboard.td>{{ $row['monnify_status'] ?: 'N/A' }}</x-dashboard.td>
+                <x-dashboard.td>{{ $row['provider_status'] ?: 'N/A' }}</x-dashboard.td>
                 <x-dashboard.td>{{ $row['ledger_status'] }}</x-dashboard.td>
                 <x-dashboard.td>{{ $row['webhook'] ?: 'N/A' }}</x-dashboard.td>
                 <x-dashboard.td class="text-sm">{{ $row['difference'] }}</x-dashboard.td>
@@ -41,11 +41,6 @@
                         <form method="POST" action="{{ route('admin.reconciliation.fix-funding', $row['model']) }}">
                             @csrf
                             <x-dashboard.button type="submit" size="sm" variant="secondary">Fix</x-dashboard.button>
-                        </form>
-                    @elseif ($row['type'] === 'withdrawal' && $row['difference'] !== 'OK')
-                        <form method="POST" action="{{ route('admin.reconciliation.sync-withdrawal', $row['model']) }}">
-                            @csrf
-                            <x-dashboard.button type="submit" size="sm" variant="secondary">Sync</x-dashboard.button>
                         </form>
                     @else
                         N/A

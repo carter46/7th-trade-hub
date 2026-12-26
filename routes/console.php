@@ -21,7 +21,7 @@ $scheduleCommand('app:prune-notifications', 'app:prune-notifications')->weekly()
 $scheduleCommand('support:prune-attachments', 'support:prune-attachments')->hourly();
 $scheduleCommand('cache:prune-stale-tags', 'cache:prune-stale-tags')->daily();
 
-$scheduleCommand('monnify:reconcile', 'monnify:reconcile')->everyFiveMinutes();
+$scheduleCommand('korapay:reconcile', 'korapay:reconcile')->everyFiveMinutes();
 
 $scheduleCommand('analytics:rollup-kpis', 'analytics:rollup-kpis')->hourly();
 $scheduleCommand('analytics:prune-activity', 'analytics:prune-activity')->daily()->at('04:00');

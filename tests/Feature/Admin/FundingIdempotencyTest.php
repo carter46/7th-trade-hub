@@ -6,6 +6,7 @@ use App\Enums\TransactionType;
 use App\Models\User;
 use App\Models\WalletFunding;
 use App\Modules\Wallet\Services\WalletProvisioningService;
+use App\Modules\Wallet\Services\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -31,8 +32,11 @@ class FundingIdempotencyTest extends TestCase
             'reference' => 'DEP-IDEM-001',
         ]);
 
-        $this->actingAs($admin)->post(route('admin.fundings.approve', $funding));
-        $this->actingAs($admin)->post(route('admin.fundings.approve', $funding));
+        $this->actingAs($admin)->post(route('admin.fundings.approve', $funding))->assertSessionHas('error');
+        $this->assertEquals(0.0, (float) $wallet->fresh()->balance);
+
+        app(WalletService::class)->creditFromFunding($funding->fresh());
+        app(WalletService::class)->creditFromFunding($funding->fresh());
 
         $wallet->refresh();
         $this->assertEquals(5000.0, (float) $wallet->balance);

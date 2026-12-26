@@ -5,9 +5,9 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Allowed withdrawal banks (Monnify name enquiry / payouts)
+    | Allowed withdrawal banks (kept for historical bank records)
     |--------------------------------------------------------------------------
-    | Matched case-insensitively against Monnify bank names. Heritage Bank is
+    | Matched case-insensitively against bank names. Heritage Bank is
     | excluded (license revoked). Duplicate user labels are deduped by code.
     */
     'allowed_bank_patterns' => [

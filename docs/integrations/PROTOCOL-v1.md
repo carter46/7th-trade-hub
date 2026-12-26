@@ -259,7 +259,7 @@ Treat `expires_at` as expired when `expires_at < now()` on the merchant server.
 2. Scheduled job marks stored status `expired` and **pushes** sync (with row locks against renew races).
 3. Hub Admin **Shutdown Site** sets the chosen reason as `status` (`suspended` / `cancelled` / `inactive` / `expired`), forces `expires_at=now()`, and **pushes** the same sync channel (no separate event).
 4. Site stores local subscription state from Hub push; page-load Hub GET is a **throttled fallback** only (not required cron).
-5. Site shuts down when offline even if a Hub push failed — apply fail-closed rules (past `expires_at`, or `last_synced_at` older than max trust age when Hub is unreachable). Login/SSO rules for authenticated sites: [MERCHANT-GUIDE](MERCHANT-GUIDE.md#shutdown-expiry-and-admin-shutdown-site). Non-authenticated: [NON-AUTHENTICATED-SITE.md](NON-AUTHENTICATED-SITE.md).
+5. Site shuts down when offline even if a Hub push failed — past `expires_at` or Hub offline status. Keep serving local `active` + future `expires_at` when Hub is unreachable; never treat Hub timeout as expiry. Login/SSO rules for authenticated sites: [MERCHANT-GUIDE](MERCHANT-GUIDE.md#shutdown-expiry-and-admin-shutdown-site). Non-authenticated: [NON-AUTHENTICATED-SITE.md](NON-AUTHENTICATED-SITE.md).
 6. When applying sync messages, compare `subscription.expires_at` / `updated_at` — never let an older `active` overwrite a newer offline status.
 7. Admin post-login copy (authenticated sites only): [MERCHANT-GUIDE § Status-specific messages](MERCHANT-GUIDE.md#status-specific-messages-regular-admin-after-password-login-only).
 
