@@ -31,9 +31,19 @@
     $checkoutUrl = route('dashboard.services.checkout', $product->slug);
 
     $isDomainProduct = $product->typeSlug() === \App\Enums\PlatformProductType::Domain->value;
-    $variants = $isDomainProduct ? collect() : $product->activeVariants->sortBy('price')->values();
-    $defaultVariant = $variants->firstWhere('is_default', true) ?? $variants->first();
+    $variants = $isDomainProduct
+        ? collect()
+        : $product->activeVariants->sortBy([
+            fn ($a, $b) => (int) $a->duration_months <=> (int) $b->duration_months,
+            fn ($a, $b) => (float) $a->price <=> (float) $b->price,
+        ])->values();
+    $defaultVariant = $variants->firstWhere('is_default', true) ?? $variants->sortBy('price')->first();
     $hasPlanChoice = $variants->count() > 1;
+    $planColumns = match (min($variants->count(), 4)) {
+        4 => 'sm:grid-cols-4',
+        3 => 'sm:grid-cols-3',
+        default => 'sm:grid-cols-2',
+    };
     $selectedPrice = $hasPlanChoice ? (float) $defaultVariant->price : $startPrice;
     $showPerMonthSuffix = $defaultVariant && (int) $defaultVariant->duration_months === 1;
     $longestMonths = (int) ($variants->max('duration_months') ?: 0);
@@ -65,7 +75,7 @@
         >
             {{-- Left: gallery --}}
             <div class="space-y-3">
-                <div class="aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
+                <div class="aspect-video rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
                     <img
                         src="{{ $gallery[0]['src'] }}"
                         alt="{{ $gallery[0]['alt'] }}"
@@ -96,7 +106,7 @@
                     <p class="text-xs font-semibold uppercase tracking-wider text-primary mb-2">
                         {{ $groupContent['label'] ?? ($product->productType?->serviceCategory?->name ?? $product->product_type->label()) }}
                     </p>
-                    <h1 class="font-display text-xl sm:text-3xl lg:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
+                    <h1 class="font-display text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight leading-tight">
                         {{ $product->title }}
                     </h1>
                 </div>
@@ -124,7 +134,7 @@
                     @if($hasPlanChoice)
                         <fieldset>
                             <legend class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Choose a plan</legend>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div class="grid grid-cols-2 {{ $planColumns }} gap-2">
                                 @foreach($variants as $variant)
                                     @php
                                         $months = (int) ($variant->duration_months ?? 0);
@@ -132,7 +142,7 @@
                                         $isBestValue = $months > 0 && $months === $longestMonths;
                                         $isSelected = (int) $variant->id === (int) $defaultVariant->id;
                                     @endphp
-                                    <label class="block cursor-pointer rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-left transition-colors hover:border-primary/40 has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:checked]:ring-1 has-[:checked]:ring-primary has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">
+                                    <label class="block min-w-0 cursor-pointer rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-left transition-colors hover:border-primary/40 has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:checked]:ring-1 has-[:checked]:ring-primary has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">
                                         <input
                                             type="radio"
                                             name="variant"
@@ -141,15 +151,13 @@
                                             x-model.number="planId"
                                             @checked($isSelected)
                                         >
-                                        <span class="flex items-center justify-between gap-2">
-                                            <span class="text-sm font-semibold text-slate-900">{{ $variant->displayLabel() }}</span>
-                                            @if($isBestValue)
-                                                <span class="text-[9px] font-bold uppercase text-primary">Best</span>
-                                            @elseif($isPopular)
-                                                <span class="text-[9px] font-bold uppercase text-primary">Popular</span>
-                                            @endif
-                                        </span>
-                                        <span class="block text-sm font-bold text-primary mt-0.5">₦{{ number_format($variant->price, 2) }}</span>
+                                        <span class="block text-xs font-semibold text-slate-900 leading-snug">{{ $variant->displayLabel() }}</span>
+                                        <span class="block text-xs font-bold text-primary mt-0.5">₦{{ number_format($variant->price, 2) }}</span>
+                                        @if($isBestValue)
+                                            <span class="block text-[9px] font-bold uppercase text-primary mt-0.5">Best</span>
+                                        @elseif($isPopular)
+                                            <span class="block text-[9px] font-bold uppercase text-primary mt-0.5">Popular</span>
+                                        @endif
                                     </label>
                                 @endforeach
                             </div>
