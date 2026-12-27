@@ -162,6 +162,22 @@ html[data-theme] .dashboard-card {
         -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
     }
 
+    @media (max-height: 640px) {
+        .auth-showcase {
+            padding: 1.5rem;
+            gap: 1rem;
+        }
+        .auth-showcase-desc {
+            -webkit-line-clamp: 1;
+        }
+    }
+
+    @media (max-height: 500px) {
+        .auth-showcase-desc {
+            display: none;
+        }
+    }
+
     .auth-step {
         animation: auth-step-in 280ms ease-out;
     }
