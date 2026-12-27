@@ -14,7 +14,7 @@
     $describedBy = $errorMessage ? $id.'-error' : ($hint ? $id.'-hint' : null);
 @endphp
 
-<div class="space-y-1.5" @if($isPassword) x-data="{ visible: false }" @endif>
+<div class="min-w-0 space-y-1.5" @if($isPassword) x-data="{ visible: false }" @endif>
     <label for="{{ $id }}" class="block text-sm font-medium text-slate-700">{{ $label }}</label>
     <div class="relative group">
         @if($icon)

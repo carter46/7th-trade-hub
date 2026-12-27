@@ -1,4 +1,4 @@
-@props(['title' => null])
+@props(['title' => null, 'wide' => false])
 
 @php
     $authSiteName = $siteName ?? config('app.name');
@@ -30,16 +30,16 @@
 <body class="auth-shell min-h-screen bg-white font-sans text-slate-900 antialiased overflow-x-hidden">
     @include('partials.tracking.body-start')
 
-    <div class="min-h-screen grid grid-cols-1 lg:grid-cols-2">
-        <div class="flex min-h-screen flex-col px-5 py-6 sm:px-10 lg:px-14">
+    <div class="min-h-screen grid grid-cols-1 lg:grid-cols-[minmax(0,11fr)_minmax(0,9fr)]">
+        <div class="flex min-h-screen flex-col px-5 py-6 sm:px-10 lg:px-10 lg:py-5 xl:px-14">
             <header class="flex items-center justify-between gap-4">
                 <a href="{{ route('home') }}" class="inline-flex items-center rounded-lg focus-ring">
                     <img src="{{ $authLogo }}" alt="{{ $authSiteName }}" class="h-10 w-auto max-w-[170px] object-contain">
                 </a>
             </header>
 
-            <main class="flex flex-1 items-center justify-center py-10">
-                <div class="w-full max-w-auth">
+            <main class="flex flex-1 items-center justify-center py-8 lg:py-4">
+                <div class="w-full max-w-auth {{ $wide ? 'sm:max-w-xl lg:max-w-2xl' : '' }}">
                     {{ $slot }}
                 </div>
             </main>
@@ -77,7 +77,7 @@
                                     <span class="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-white text-primary">
                                         <x-ui.icon :name="$service['icon'] ?? 'grid'" class="w-3.5 h-3.5" />
                                     </span>
-                                    <p class="truncate text-sm font-semibold">{{ $service['label'] }}</p>
+                                    <p class="min-w-0 text-sm font-semibold leading-tight">{{ $service['label'] }}</p>
                                 </div>
                                 @if(! empty($service['description']))
                                     <p class="auth-showcase-desc mt-2 text-xs leading-snug text-emerald-50/75 line-clamp-2">{{ $service['description'] }}</p>
