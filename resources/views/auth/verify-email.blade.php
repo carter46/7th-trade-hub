@@ -1,63 +1,49 @@
-<x-layouts.auth>
-    <main class="w-full max-w-auth mx-auto">
-        <x-ui.card class="overflow-hidden" :padding="false">
-            <div class="p-8">
-                <div class="flex justify-center mb-8">
-                    <div class="size-20 bg-primary/20 rounded-full flex items-center justify-center text-primary">
-                        <x-ui.icon name="notifications" class="w-10 h-10" />
-                    </div>
-                </div>
-                <div class="text-center space-y-2 mb-10">
-                    <h1 class="text-3xl font-bold text-text-primary">Verify your email</h1>
-                    <p class="text-text-secondary">
-                        We've sent a 6-digit code to your email. Enter it below to activate your account.
-                    </p>
-                </div>
+<x-layouts.auth title="Verify your email">
+    <x-auth.heading title="Check your email" icon="mail">
+        We sent a 6-digit code to <span class="font-semibold text-slate-800 break-all">{{ auth()->user()?->email }}</span>. Enter it below to activate your account.
+    </x-auth.heading>
 
-                <form action="{{ route('verification.verify') }}" method="POST" class="space-y-8" id="otp-form" x-data="{ submitting: false }" @submit="submitting = true">
-                    @csrf
-                    <div class="flex justify-between gap-2 max-w-sm mx-auto" id="otp-inputs">
-                        @php $oldOtp = str_split(old('otp', '')); @endphp
-                        @for ($i = 0; $i < 6; $i++)
-                            <input
-                                inputmode="numeric"
-                                autocomplete="{{ $i === 0 ? 'one-time-code' : 'off' }}"
-                                class="w-12 h-14 text-center text-2xl font-bold rounded-lg border-2 border-border-default bg-elevated/50 focus:border-primary focus:ring-0 transition-colors text-text-primary @error('otp') border-danger @enderror"
-                                maxlength="1"
-                                type="text"
-                                value="{{ $oldOtp[$i] ?? '' }}"
-                                data-index="{{ $i }}"
-                                aria-label="Digit {{ $i + 1 }}"
-                            />
-                        @endfor
-                    </div>
-                    <input type="hidden" name="otp" id="otp-combined" value="{{ old('otp') }}" />
-                    @error('otp')
-                        <x-ui.alert type="error">{{ $message }}</x-ui.alert>
-                    @enderror
-                    <div class="space-y-4">
-                        <x-ui.button type="submit" class="w-full" size="lg" x-bind:loading="submitting">
-                            Verify Email
-                        </x-ui.button>
-                        <div class="text-center text-sm text-text-secondary">
-                            Didn't receive a code?
-                        </div>
-                    </div>
-                </form>
+    <form action="{{ route('verification.verify') }}" method="POST" class="space-y-6" id="otp-form" x-data="authForm" @submit="submit()">
+        @csrf
+        <div>
+            <div class="grid grid-cols-6 gap-2 sm:gap-3" id="otp-inputs">
+                @php $oldOtp = str_split(old('otp', '')); @endphp
+                @for ($i = 0; $i < 6; $i++)
+                    <input
+                        inputmode="numeric"
+                        autocomplete="{{ $i === 0 ? 'one-time-code' : 'off' }}"
+                        class="h-14 w-full rounded-xl border bg-slate-50 p-0 text-center text-2xl font-bold text-slate-900 transition-colors focus:bg-white focus:outline-none focus:ring-4 {{ $errors->has('otp') ? 'border-danger focus:border-danger focus:ring-danger/10' : 'border-slate-200 focus:border-primary focus:ring-primary/10' }}"
+                        maxlength="1"
+                        type="text"
+                        value="{{ $oldOtp[$i] ?? '' }}"
+                        data-index="{{ $i }}"
+                        aria-label="Digit {{ $i + 1 }}"
+                        @if($i === 0) autofocus @endif
+                    />
+                @endfor
+            </div>
+            <input type="hidden" name="otp" id="otp-combined" value="{{ old('otp') }}" />
+            @error('otp')
+                <p class="mt-2 text-xs font-medium text-red-600">{{ $message }}</p>
+            @enderror
+        </div>
+        <x-auth.button class="w-full" icon="arrow-right" loading="submitting">Verify email</x-auth.button>
+    </form>
 
-                <form action="{{ route('verification.send') }}" method="POST" class="text-center mt-2">
-                    @csrf
-                    <x-ui.button type="submit" variant="link">Resend</x-ui.button>
-                </form>
-            </div>
-            <div class="bg-elevated/50 p-6 border-t border-border-default">
-                <div class="flex items-center gap-3 text-xs text-text-secondary">
-                    <x-ui.icon name="lock" class="w-4 h-4 shrink-0" />
-                    <p>Secured by 256-bit encryption. Your data is always protected.</p>
-                </div>
-            </div>
-        </x-ui.card>
-    </main>
+    <form action="{{ route('verification.send') }}" method="POST" class="mt-6 text-center text-sm text-slate-500">
+        @csrf
+        Didn't receive a code?
+        <button type="submit" class="font-semibold text-primary hover:underline">Resend code</button>
+    </form>
+
+    <form action="{{ route('logout') }}" method="POST" class="mt-8 border-t border-slate-100 pt-6 text-center">
+        @csrf
+        <button type="submit" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition-colors hover:text-slate-800">
+            <x-ui.icon name="logout" class="w-4 h-4" />
+            Log out
+        </button>
+    </form>
+
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const form = document.getElementById('otp-form');

@@ -17,11 +17,11 @@ use Illuminate\View\View;
 class RegisteredUserController extends Controller
 {
     /**
-     * Display the registration view (combined auth with signup section active).
+     * Display the registration view.
      */
     public function create(): View
     {
-        return view('auth.login', ['showSignup' => true]);
+        return view('auth.register');
     }
 
     /**

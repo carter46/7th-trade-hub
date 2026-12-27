@@ -11,6 +11,7 @@ import { createCheckoutValidationHelpers } from './checkout-validation';
 import { registerAdminConnectionTest } from './admin-connection-test';
 import { registerManualBankPayment } from './manual-bank-payment';
 import { registerServicesSearch } from './services-search';
+import { registerAuthForms } from './auth-forms';
 import { copyToClipboard, copyFromAsync, copyFailedMessage } from './copy-to-clipboard';
 import Alpine from 'alpinejs';
 import Chart from 'chart.js/auto';
@@ -34,6 +35,7 @@ document.addEventListener('alpine:init', () => {
     registerAdminConnectionTest(Alpine);
     registerManualBankPayment(Alpine);
     registerServicesSearch(Alpine);
+    registerAuthForms(Alpine);
 
     Alpine.data('toastStore', (initial = []) => ({
         toasts: [],
