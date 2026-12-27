@@ -37,8 +37,9 @@ return [
                 [
                     'type' => 'screenshot',
                     'title' => 'Security settings',
-                    'caption' => 'Profile / password area in your account settings.',
-                    'size' => 'medium',
+                    'image' => 'assets/images/help/security.webp',
+                    'caption' => 'Settings → Security, where you can update your password.',
+                    'size' => 'large',
                     'alignment' => 'center',
                     'alt' => 'Security settings screenshot',
                 ],
@@ -53,7 +54,8 @@ return [
                 [
                     'type' => 'screenshot',
                     'title' => 'KYC page',
-                    'caption' => 'Dashboard → KYC for document upload and status.',
+                    'image' => 'assets/images/help/kyc.webp',
+                    'caption' => 'Settings → KYC, where you submit your verification details.',
                     'size' => 'large',
                     'alignment' => 'center',
                     'alt' => 'KYC page screenshot',
@@ -61,8 +63,9 @@ return [
                 [
                     'type' => 'screenshot',
                     'title' => 'Verification status',
+                    'image' => 'assets/images/help/kyc-status.webp',
                     'caption' => 'Pending, approved, or rejected status after review.',
-                    'size' => 'medium',
+                    'size' => 'large',
                     'alignment' => 'center',
                     'alt' => 'KYC verification status screenshot',
                 ],
@@ -103,8 +106,9 @@ return [
                 [
                     'type' => 'screenshot',
                     'title' => 'Support page',
+                    'image' => 'assets/images/help/support.webp',
                     'caption' => 'Dashboard support tickets or Contact Us for live help.',
-                    'size' => 'medium',
+                    'size' => 'large',
                     'alignment' => 'center',
                     'alt' => 'Support page screenshot',
                 ],

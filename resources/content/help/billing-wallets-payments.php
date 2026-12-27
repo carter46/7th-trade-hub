@@ -25,6 +25,7 @@ return [
                 [
                     'type' => 'screenshot',
                     'title' => 'Wallet page',
+                    'image' => 'assets/images/help/wallet.webp',
                     'caption' => 'Dashboard → Wallet for balances and actions.',
                     'size' => 'large',
                     'alignment' => 'center',
@@ -41,7 +42,8 @@ return [
                 [
                     'type' => 'screenshot',
                     'title' => 'Deposit page',
-                    'caption' => 'Bank deposit instructions and submission form.',
+                    'image' => 'assets/images/help/deposit.webp',
+                    'caption' => 'Enter an amount and continue to Kora Pay checkout.',
                     'size' => 'large',
                     'alignment' => 'center',
                     'alt' => 'Deposit page screenshot',
@@ -66,8 +68,9 @@ return [
                 [
                     'type' => 'screenshot',
                     'title' => 'Checkout',
+                    'image' => 'assets/images/help/checkout.webp',
                     'caption' => 'Wallet-funded checkout confirmation.',
-                    'size' => 'medium',
+                    'size' => 'large',
                     'alignment' => 'center',
                     'alt' => 'Checkout payment screenshot',
                 ],
@@ -82,7 +85,8 @@ return [
                 [
                     'type' => 'screenshot',
                     'title' => 'Withdrawal page',
-                    'caption' => 'Submit and track withdrawal requests.',
+                    'image' => 'assets/images/help/withdrawal.webp',
+                    'caption' => 'Track your withdrawal requests and their status.',
                     'size' => 'large',
                     'alignment' => 'center',
                     'alt' => 'Withdrawal page screenshot',
@@ -99,6 +103,7 @@ return [
                 [
                     'type' => 'screenshot',
                     'title' => 'Payment history',
+                    'image' => 'assets/images/help/history.webp',
                     'caption' => 'Dashboard history of wallet movements.',
                     'size' => 'large',
                     'alignment' => 'center',
@@ -107,8 +112,9 @@ return [
                 [
                     'type' => 'screenshot',
                     'title' => 'Transaction details',
-                    'caption' => 'Open a row for reference IDs and status notes.',
-                    'size' => 'medium',
+                    'image' => 'assets/images/help/transaction-details.webp',
+                    'caption' => 'Open a deposit to see its reference and payment timeline.',
+                    'size' => 'large',
                     'alignment' => 'center',
                     'alt' => 'Transaction details screenshot',
                 ],

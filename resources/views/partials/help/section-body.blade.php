@@ -81,31 +81,23 @@
                     default => 'mx-auto',
                 };
             @endphp
-            <figure class="{{ $maxW }} {{ $alignClass }} my-2">
-                @if(! empty($block['image']))
-                    <img
-                        src="{{ $block['image'] }}"
-                        alt="{{ $block['alt'] ?? ($block['title'] ?? 'Screenshot') }}"
-                        class="w-full rounded-xl border border-border-subtle"
-                    >
-                @else
-                    <div
-                        class="rounded-xl border-2 border-dashed border-border-default bg-muted/40 px-6 py-12 sm:py-16 text-center"
-                        role="img"
-                        aria-label="{{ $block['alt'] ?? ($block['title'] ?? 'Screenshot placeholder') }}"
-                    >
-                        <span class="inline-flex text-text-muted mb-3"><x-ui.icon name="empty" class="w-8 h-8" /></span>
-                        <p class="font-display text-sm font-semibold text-white">{{ $block['title'] ?? 'Screenshot' }}</p>
-                        @if(! empty($block['caption']))
-                            <p class="text-xs text-text-secondary mt-2 max-w-md mx-auto">{{ $block['caption'] }}</p>
-                        @endif
-                        <p class="text-[10px] uppercase tracking-wider text-text-muted mt-3">Screenshot placeholder</p>
-                    </div>
-                @endif
-                @if(! empty($block['caption']) && ! empty($block['image']))
-                    <figcaption class="text-xs text-text-muted mt-2 text-center">{{ $block['caption'] }}</figcaption>
-                @endif
-            </figure>
+            @if(! empty($block['image']))
+                @php $imageUrl = asset($block['image']); @endphp
+                <figure class="{{ $maxW }} {{ $alignClass }} my-2">
+                    <a href="{{ $imageUrl }}" target="_blank" rel="noopener" class="block">
+                        <img
+                            src="{{ $imageUrl }}"
+                            alt="{{ $block['alt'] ?? ($block['title'] ?? 'Screenshot') }}"
+                            class="block w-full h-auto rounded-xl border border-border-subtle"
+                            loading="lazy"
+                            decoding="async"
+                        >
+                    </a>
+                    @if(! empty($block['caption']))
+                        <figcaption class="text-xs text-text-muted mt-2 text-center">{{ $block['caption'] }}</figcaption>
+                    @endif
+                </figure>
+            @endif
 
         @elseif($type === 'video')
             <div class="rounded-xl border border-border-subtle bg-muted/30 p-6 text-center">

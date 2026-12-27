@@ -25,6 +25,7 @@ return [
                 [
                     'type' => 'screenshot',
                     'title' => 'Registration page',
+                    'image' => 'assets/images/help/register.webp',
                     'caption' => 'Navigate to Register from the top navigation or marketing footer.',
                     'size' => 'large',
                     'alignment' => 'center',
@@ -42,8 +43,9 @@ return [
                 [
                     'type' => 'screenshot',
                     'title' => 'Email verification',
+                    'image' => 'assets/images/help/verify-email.webp',
                     'caption' => 'Enter the OTP sent to your email to continue.',
-                    'size' => 'medium',
+                    'size' => 'large',
                     'alignment' => 'center',
                     'alt' => 'Email verification screen',
                 ],
@@ -80,6 +82,7 @@ return [
                 [
                     'type' => 'screenshot',
                     'title' => 'Wallet page',
+                    'image' => 'assets/images/help/wallet.webp',
                     'caption' => 'Dashboard → Wallet shows balances and funding options.',
                     'size' => 'large',
                     'alignment' => 'center',
@@ -96,6 +99,7 @@ return [
                 [
                     'type' => 'screenshot',
                     'title' => 'Dashboard',
+                    'image' => 'assets/images/help/dashboard.webp',
                     'caption' => 'Signed-in home for wallet, orders, and account tools.',
                     'size' => 'large',
                     'alignment' => 'full',
@@ -112,8 +116,9 @@ return [
                 [
                     'type' => 'screenshot',
                     'title' => 'Navigation menu',
-                    'caption' => 'Use the marketing nav for public pages and the dashboard sidebar for account tools.',
-                    'size' => 'medium',
+                    'image' => 'assets/images/help/navigation.webp',
+                    'caption' => 'Use the top navigation for public pages and the dashboard sidebar for account tools.',
+                    'size' => 'large',
                     'alignment' => 'center',
                     'alt' => 'Navigation menu screenshot',
                 ],

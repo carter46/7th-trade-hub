@@ -82,14 +82,14 @@
         <div class="pointer-events-none absolute top-0 right-0 z-[1] w-[600px] h-[600px] bg-primary/15 blur-[140px] rounded-full" aria-hidden="true"></div>
         <div class="pointer-events-none absolute bottom-0 left-0 z-[1] w-[500px] h-[500px] bg-accent/10 blur-[120px] rounded-full" aria-hidden="true"></div>
         <div class="relative z-10 w-full max-w-marketing mx-auto px-5 sm:px-6">
-            <div class="max-w-2xl text-left">
+            <div class="mx-auto max-w-2xl text-center md:mx-0 md:text-left">
                 <h1 class="home-hero-title font-extrabold tracking-tight text-white font-display">
                     {{ $siteHeading ?? \App\Services\Branding\SiteBrandingRepository::DEFAULT_HEADING }}
                 </h1>
-                <p class="home-hero-copy max-w-xl text-slate-300 leading-relaxed">
+                <p class="home-hero-copy mx-auto max-w-xl text-slate-300 leading-relaxed md:mx-0">
                     A digital commerce platform for digital services, website solutions, templates and other digital products.
                 </p>
-                <div class="home-hero-actions grid w-full max-w-sm grid-cols-2 gap-3">
+                <div class="home-hero-actions mx-auto grid w-full max-w-sm grid-cols-2 gap-3 md:mx-0">
                     <a class="px-3 text-center text-sm sm:text-base bg-primary hover:bg-accent text-white font-bold rounded-xl shadow-xl transition-all hover:scale-[1.02] animate-glow" href="{{ route('services') }}">
                         Get Started
                     </a>

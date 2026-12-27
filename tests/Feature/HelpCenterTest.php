@@ -36,6 +36,28 @@ class HelpCenterTest extends TestCase
         }
     }
 
+    public function test_every_help_screenshot_has_an_existing_image(): void
+    {
+        foreach (HelpContent::all() as $slug => $article) {
+            foreach ($article['sections'] as $section) {
+                foreach ($section['blocks'] as $block) {
+                    if (($block['type'] ?? null) !== 'screenshot') {
+                        continue;
+                    }
+
+                    $label = "{$slug} / ".($block['title'] ?? '');
+                    $this->assertNotEmpty($block['image'] ?? null, "Missing screenshot for {$label}.");
+                    $this->assertFileExists(public_path($block['image']), "Screenshot does not exist for {$label}.");
+                }
+            }
+        }
+
+        $this->get(route('help.article', 'getting-started'))
+            ->assertOk()
+            ->assertSee(asset('assets/images/help/register.webp'), false)
+            ->assertDontSee('Screenshot placeholder');
+    }
+
     public function test_unknown_help_article_404s(): void
     {
         $this->get(route('help.article', 'does-not-exist'))

@@ -33,6 +33,7 @@ return [
                 [
                     'type' => 'screenshot',
                     'title' => 'Services page',
+                    'image' => 'assets/images/help/services.webp',
                     'caption' => 'Main Services hub with category groups.',
                     'size' => 'large',
                     'alignment' => 'center',
@@ -41,6 +42,7 @@ return [
                 [
                     'type' => 'screenshot',
                     'title' => 'Category page',
+                    'image' => 'assets/images/help/service-category.webp',
                     'caption' => 'Products within a selected service category.',
                     'size' => 'large',
                     'alignment' => 'center',
@@ -65,6 +67,7 @@ return [
                 [
                     'type' => 'screenshot',
                     'title' => 'Product page',
+                    'image' => 'assets/images/help/product.webp',
                     'caption' => 'Product buy box with details and purchase CTA.',
                     'size' => 'large',
                     'alignment' => 'center',
@@ -90,8 +93,9 @@ return [
                 [
                     'type' => 'screenshot',
                     'title' => 'Checkout',
+                    'image' => 'assets/images/help/checkout.webp',
                     'caption' => 'Confirm order and pay from your wallet.',
-                    'size' => 'medium',
+                    'size' => 'large',
                     'alignment' => 'center',
                     'alt' => 'Service checkout screenshot',
                 ],
@@ -106,6 +110,7 @@ return [
                 [
                     'type' => 'screenshot',
                     'title' => 'Orders page',
+                    'image' => 'assets/images/help/orders.webp',
                     'caption' => 'Dashboard orders list for your service purchases.',
                     'size' => 'large',
                     'alignment' => 'center',
