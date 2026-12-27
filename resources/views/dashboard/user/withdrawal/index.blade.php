@@ -6,10 +6,6 @@
 <x-layout.page
     title="Withdrawal History"
     width="full"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['Withdraw', null],
-    ]"
 >
     <x-dashboard.alert type="warning" class="mb-4">
         Withdrawals are temporarily unavailable.

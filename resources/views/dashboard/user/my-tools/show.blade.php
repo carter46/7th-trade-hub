@@ -23,11 +23,6 @@
 <x-layout.page
     title="{{ $tool->resolvedDisplayName() }}"
     width="full"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['My Tools', route('dashboard.my-tools')],
-        [$tool->resolvedDisplayName(), null],
-    ]"
 >
     <x-slot:actions>
         @if ($isActive && $tool->isExpiringSoon())

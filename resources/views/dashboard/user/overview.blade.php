@@ -6,13 +6,10 @@
 <x-layout.page
     title="Welcome back, {{ auth()->user()->name ?? 'User' }}"
     width="full"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['Overview', null],
-    ]"
 >
-    <div class="space-y-4">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <x-dashboard.stats-card
+            stacked
             label="Total Balance"
             :value="'₦' . number_format($balanceNgn ?? 0, 2)"
             :hint="'Locked: ₦' . number_format($lockedNgn ?? 0, 2)"
@@ -20,25 +17,24 @@
         >
             <x-dashboard.button :href="route('dashboard.wallet')" variant="secondary" size="sm" class="mt-4">View wallet</x-dashboard.button>
         </x-dashboard.stats-card>
-
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <x-dashboard.stats-card
-                label="My Tools"
-                :value="(string) ($myToolsCount ?? 0)"
-                hint="Websites & domains"
-                icon="listings"
-            >
-                <x-dashboard.button :href="route('dashboard.my-tools')" variant="secondary" size="sm" class="mt-4">View tools</x-dashboard.button>
-            </x-dashboard.stats-card>
-            <x-dashboard.stats-card
-                label="Active Orders"
-                :value="(string) ($activeOrdersCount ?? 0)"
-                :hint="$ordersAwaitingLabel ?? 'All caught up'"
-                icon="shopping-bag"
-            >
-                <x-dashboard.button :href="route('dashboard.service-orders')" variant="secondary" size="sm" class="mt-4">View orders</x-dashboard.button>
-            </x-dashboard.stats-card>
-        </div>
+        <x-dashboard.stats-card
+            stacked
+            label="My Tools"
+            :value="(string) ($myToolsCount ?? 0)"
+            hint="Websites & domains"
+            icon="listings"
+        >
+            <x-dashboard.button :href="route('dashboard.my-tools')" variant="secondary" size="sm" class="mt-4">View tools</x-dashboard.button>
+        </x-dashboard.stats-card>
+        <x-dashboard.stats-card
+            stacked
+            label="Active Orders"
+            :value="(string) ($activeOrdersCount ?? 0)"
+            :hint="$ordersAwaitingLabel ?? 'All caught up'"
+            icon="shopping-bag"
+        >
+            <x-dashboard.button :href="route('dashboard.service-orders')" variant="secondary" size="sm" class="mt-4">View orders</x-dashboard.button>
+        </x-dashboard.stats-card>
     </div>
 
     <section class="mt-8 space-y-4">

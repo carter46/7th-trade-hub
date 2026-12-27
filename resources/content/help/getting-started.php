@@ -65,7 +65,7 @@ return [
             'nav' => 'Setting up your profile',
             'title' => 'Setting up your profile',
             'blocks' => [
-                ['type' => 'paragraph', 'content' => 'Open your profile settings to add contact details and keep your account information accurate. Complete KYC later when you need higher wallet limits or withdrawals.'],
+                ['type' => 'paragraph', 'content' => 'Open your profile settings to add contact details and keep your account information accurate. Complete KYC later when you need higher wallet limits.'],
                 ['type' => 'checklist', 'items' => [
                     'Confirm your display name and contact details',
                     'Use a unique password you do not reuse elsewhere',
@@ -78,7 +78,7 @@ return [
             'nav' => 'Wallet creation',
             'title' => 'Wallet creation',
             'blocks' => [
-                ['type' => 'paragraph', 'content' => '7th Trade Hub uses a Naira (NGN) wallet for deposits, service checkout, and withdrawals. Your wallet is provisioned with your account so you can fund it from the Wallet area.'],
+                ['type' => 'paragraph', 'content' => '7th Trade Hub uses a Naira (NGN) wallet for deposits and service checkout. Your wallet is provisioned with your account so you can fund it from the Wallet area.'],
                 [
                     'type' => 'screenshot',
                     'title' => 'Wallet page',

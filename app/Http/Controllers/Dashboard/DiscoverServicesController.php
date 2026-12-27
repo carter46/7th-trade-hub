@@ -39,32 +39,11 @@ class DiscoverServicesController extends Controller
         $user = $request->user();
         $this->activity->record($user->id, 'viewed', null, 'services.hub');
 
-        $q = $request->string('q')->toString();
         $groups = $this->dashboardGroupCards();
-        $types = $this->browse->allGroupTypeValues();
-
-        $searchResults = null;
-        if ($q !== '') {
-            $searchResults = PlatformProduct::query()
-                ->visibleToPublic()
-                ->ofTypeMany($types)
-                ->with(['productType.serviceCategory', 'activeVariants', 'heroMedia'])
-                ->where(function ($inner) use ($q) {
-                    $inner->where('title', 'like', "%{$q}%")
-                        ->orWhere('short_description', 'like', "%{$q}%");
-                })
-                ->orderByDesc('is_featured')
-                ->orderBy('sort_order')
-                ->paginate(12)
-                ->withQueryString();
-        }
-
         $wallet = $user->wallet ?? null;
 
         return view('dashboard.user.discover.services', compact(
             'groups',
-            'searchResults',
-            'q',
             'wallet',
         ));
     }

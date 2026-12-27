@@ -6,10 +6,6 @@
 <x-layout.page
     title="Wallet"
     width="full"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['Wallet', null],
-    ]"
 >
     @if (! $wallet)
         <x-dashboard.card>
@@ -20,7 +16,7 @@
             @else
                 @if (! ($kycRequired ?? true))
                     <x-dashboard.alert type="info" class="mb-4">
-                        KYC is optional right now. Create a wallet to deposit, withdraw, and check out.
+                        KYC is optional right now. Create a wallet to deposit{{ config('wallet.withdrawals_enabled') ? ', withdraw,' : '' }} and check out.
                     </x-dashboard.alert>
                 @endif
                 <form method="POST" action="{{ route('dashboard.wallet.create') }}" x-data="{ submitting: false }" @submit="submitting = true">
@@ -30,7 +26,13 @@
             @endif
         </x-dashboard.card>
     @else
-        <x-dashboard.stat-grid :count="4">
+        @unless (config('wallet.withdrawals_enabled'))
+            <x-slot:actions>
+                <x-dashboard.button :href="route('dashboard.history')" variant="secondary" size="sm" icon="history">Transaction History</x-dashboard.button>
+            </x-slot:actions>
+        @endunless
+
+        <x-dashboard.stat-grid :count="config('wallet.withdrawals_enabled') ? 4 : 3">
             <x-dashboard.stats-card
                 label="Balance (NGN)"
                 :value="'₦' . number_format($wallet->balance, 2)"
@@ -38,7 +40,9 @@
             >
                 <div class="mt-4 flex flex-col gap-2">
                     <x-dashboard.button :href="route('dashboard.deposit.index')" variant="secondary" size="sm" icon="deposit">Deposit Money</x-dashboard.button>
-                    <x-dashboard.button :href="route('dashboard.withdrawal.create')" variant="secondary" size="sm" icon="withdraw">Withdraw to Bank</x-dashboard.button>
+                    @if (config('wallet.withdrawals_enabled'))
+                        <x-dashboard.button :href="route('dashboard.withdrawal.create')" variant="secondary" size="sm" icon="withdraw">Withdraw to Bank</x-dashboard.button>
+                    @endif
                 </div>
             </x-dashboard.stats-card>
             <x-dashboard.stats-card
@@ -51,16 +55,18 @@
                 :value="'₦' . number_format($wallet->availableBalance(), 2)"
                 icon="wallet"
             />
-            <x-dashboard.card class="flex flex-col justify-center gap-3 min-h-[120px]">
-                <x-dashboard.button :href="route('dashboard.banks.index')" variant="secondary" size="sm" icon="withdraw">My Bank</x-dashboard.button>
-                <x-dashboard.button :href="route('dashboard.history')" variant="ghost" size="sm" icon="history">Transaction History</x-dashboard.button>
-            </x-dashboard.card>
+            @if (config('wallet.withdrawals_enabled'))
+                <x-dashboard.card class="flex flex-col justify-center gap-3 min-h-[120px]">
+                    <x-dashboard.button :href="route('dashboard.banks.index')" variant="secondary" size="sm" icon="withdraw">My Bank</x-dashboard.button>
+                    <x-dashboard.button :href="route('dashboard.history')" variant="ghost" size="sm" icon="history">Transaction History</x-dashboard.button>
+                </x-dashboard.card>
+            @endif
         </x-dashboard.stat-grid>
 
         <x-dashboard.table
             :empty="$transactions->isEmpty()"
             empty-title="No transactions yet"
-            empty-description="Deposits, withdrawals, and purchases will appear here."
+            :empty-description="config('wallet.withdrawals_enabled') ? 'Deposits, withdrawals, and purchases will appear here.' : 'Deposits and purchases will appear here.'"
             empty-icon="transactions"
             striped
         >

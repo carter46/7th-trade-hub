@@ -4,14 +4,6 @@
 
 @section('content')
 @php
-    $crumbs = [
-        ['Dashboard', route('dashboard')],
-        ['Services', route('dashboard.services')],
-    ];
-    if ($groupSlug && $groupLabel) {
-        $crumbs[] = [$groupLabel, route('dashboard.services.browse', $groupSlug)];
-    }
-    $crumbs[] = [$product->title, null];
     $variants = $product->activeVariants->sortBy('price')->values();
     $defaultVariant = $variants->first();
     $heroUrl = media_url($product->heroMedia, $product->hero_image, 'large')
@@ -27,7 +19,6 @@
 <x-layout.page
     :title="$product->title"
     width="full"
-    :breadcrumb="$crumbs"
 >
     <div
         class="space-y-6"

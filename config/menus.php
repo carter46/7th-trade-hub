@@ -49,7 +49,7 @@ return [
             'route' => 'dashboard.wallet',
             'match' => ['dashboard.wallet', 'dashboard.wallet.*', 'dashboard.deposit.*', 'dashboard.withdrawal.*', 'dashboard.history'],
             'icon' => 'wallet',
-            'keywords' => ['balance', 'funds', 'deposit', 'withdraw', 'history'],
+            'keywords' => ['balance', 'funds', 'deposit', 'history'],
             'sort' => 55,
         ],
         [

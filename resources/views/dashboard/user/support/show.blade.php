@@ -6,11 +6,6 @@
 <x-layout.page
     title="{{ $ticket->subject }}"
     width="full"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['Support', route('dashboard.support.index')],
-        ['Ticket', null],
-    ]"
 >
     <x-slot:actions>
         <x-dashboard.badge :status="$ticket->status === 'open' ? 'pending' : 'completed'">{{ $ticket->status }}</x-dashboard.badge>

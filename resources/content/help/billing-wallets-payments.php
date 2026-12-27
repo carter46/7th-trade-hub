@@ -4,7 +4,7 @@ return [
     'slug' => 'billing-wallets-payments',
     'category_key' => 'billing',
     'title' => 'Billing, Wallets and Payments',
-    'intro' => 'Fund your Naira wallet, understand deposits and withdrawals, and follow payment statuses through checkout and history.',
+    'intro' => 'Fund your Naira wallet, understand deposits, and follow payment statuses through checkout and history.',
     'summary' => 'Wallet top-ups use Kora Pay checkout. Platform service orders can also be paid by Kora Pay or bank transfer at checkout when enabled.',
     'updated_at' => '2026-09-27',
     'hero_image' => 'assets/images/Business_Documents.jpg',
@@ -21,7 +21,7 @@ return [
             'nav' => 'Funding the Naira wallet',
             'title' => 'Funding the Naira wallet',
             'blocks' => [
-                ['type' => 'paragraph', 'content' => 'Fund your wallet via Kora Pay checkout. Manual bank transfer is not used for wallet top-ups. It is only for paying platform service orders at checkout when the admin enables it. Withdrawals are temporarily unavailable.'],
+                ['type' => 'paragraph', 'content' => 'Fund your wallet via Kora Pay checkout. Manual bank transfer is not used for wallet top-ups. It is only for paying platform service orders at checkout when the admin enables it.'],
                 [
                     'type' => 'screenshot',
                     'title' => 'Wallet page',
@@ -56,7 +56,7 @@ return [
             'nav' => 'Wallet balances',
             'title' => 'Wallet balances',
             'blocks' => [
-                ['type' => 'paragraph', 'content' => 'Your available balance can be used for service checkout and eligible withdrawals. Pending deposits do not spend until approved.'],
+                ['type' => 'paragraph', 'content' => 'Your available balance can be used for service checkout. Pending deposits do not spend until approved.'],
             ],
         ],
         [
@@ -77,29 +77,11 @@ return [
             ],
         ],
         [
-            'id' => 'withdrawals',
-            'nav' => 'Withdrawals',
-            'title' => 'Withdrawals',
-            'blocks' => [
-                ['type' => 'paragraph', 'content' => 'Request a withdrawal from the Wallet area. Provide valid bank details and amount within platform min/max limits. Admin review applies before payout.'],
-                [
-                    'type' => 'screenshot',
-                    'title' => 'Withdrawal page',
-                    'image' => 'assets/images/help/withdrawal.webp',
-                    'caption' => 'Track your withdrawal requests and their status.',
-                    'size' => 'large',
-                    'alignment' => 'center',
-                    'alt' => 'Withdrawal page screenshot',
-                ],
-                ['type' => 'warning', 'title' => 'KYC may be required', 'content' => 'Higher limits or withdrawals can require completed KYC verification.'],
-            ],
-        ],
-        [
             'id' => 'history',
             'nav' => 'Transaction history',
             'title' => 'Transaction history',
             'blocks' => [
-                ['type' => 'paragraph', 'content' => 'History lists deposits, purchases, refunds, and withdrawals with timestamps and statuses.'],
+                ['type' => 'paragraph', 'content' => 'History lists deposits, purchases, and refunds with timestamps and statuses.'],
                 [
                     'type' => 'screenshot',
                     'title' => 'Payment history',

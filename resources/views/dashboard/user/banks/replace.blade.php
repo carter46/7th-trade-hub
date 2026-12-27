@@ -7,11 +7,6 @@
 <x-layout.page
     title="Replace Bank Account"
     width="full"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['My Bank', route('dashboard.banks.index')],
-        ['Replace', null],
-    ]"
 >
     <x-dashboard.card>
         @if ($step === 'password')

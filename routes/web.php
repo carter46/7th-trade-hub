@@ -173,15 +173,7 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard')-
     Route::post('/kyc', [KycController::class, 'store'])->name('.kyc.store');
     Route::post('/wallet/create', [WalletController::class, 'create'])->name('.wallet.create');
     Route::get('/wallet', [DashboardController::class, 'wallet'])->name('.wallet');
-    Route::middleware('has_wallet')->group(function () {
-        Route::get('/deposit', [DepositController::class, 'index'])->name('.deposit.index');
-        Route::get('/deposit/checkout', [DepositController::class, 'createCheckout'])->name('.deposit.create-checkout');
-        Route::post('/deposit/checkout', [DepositController::class, 'storeCheckout'])
-            ->middleware('throttle:10,1')
-            ->name('.deposit.store-checkout');
-        Route::get('/deposit/callback', [DepositController::class, 'callback'])->name('.deposit.callback');
-        Route::get('/deposit/reserved', [DepositController::class, 'reservedAccount'])->name('.deposit.reserved');
-        Route::get('/deposit/{funding}', [DepositController::class, 'show'])->whereNumber('funding')->name('.deposit.show');
+    Route::middleware([\App\Http\Middleware\EnsureWithdrawalsEnabled::class, 'has_wallet'])->group(function () {
         Route::get('/banks', [BankAccountController::class, 'index'])->name('.banks.index');
         Route::get('/banks/replace', [BankAccountController::class, 'replaceForm'])->name('.banks.replace');
         Route::post('/banks/replace/otp', [BankAccountController::class, 'sendOtp'])->middleware('throttle:5,10')->name('.banks.replace.otp');
@@ -194,6 +186,16 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard')-
         Route::post('/withdrawal/verify-otp', [WithdrawalController::class, 'verifyOtp'])->middleware('throttle:10,10')->name('.withdrawal.verify-otp');
         Route::post('/withdrawal', [WithdrawalController::class, 'store'])->name('.withdrawal.store');
         Route::get('/withdrawal/{withdrawal}', [WithdrawalController::class, 'show'])->name('.withdrawal.show');
+    });
+    Route::middleware('has_wallet')->group(function () {
+        Route::get('/deposit', [DepositController::class, 'index'])->name('.deposit.index');
+        Route::get('/deposit/checkout', [DepositController::class, 'createCheckout'])->name('.deposit.create-checkout');
+        Route::post('/deposit/checkout', [DepositController::class, 'storeCheckout'])
+            ->middleware('throttle:10,1')
+            ->name('.deposit.store-checkout');
+        Route::get('/deposit/callback', [DepositController::class, 'callback'])->name('.deposit.callback');
+        Route::get('/deposit/reserved', [DepositController::class, 'reservedAccount'])->name('.deposit.reserved');
+        Route::get('/deposit/{funding}', [DepositController::class, 'show'])->whereNumber('funding')->name('.deposit.show');
         Route::get('/history', [HistoryController::class, 'index'])->name('.history');
     });
 

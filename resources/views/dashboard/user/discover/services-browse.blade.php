@@ -6,11 +6,6 @@
 <x-layout.page
     :title="$title"
     width="full"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['Services', route('dashboard.services')],
-        [$title, null],
-    ]"
 >
     <div class="space-y-6">
             <x-dashboard.card>

@@ -67,12 +67,6 @@
 <x-layout.page
     title="Checkout"
     width="default"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['Services', route('dashboard.services')],
-        [$product->title, route('dashboard.services.product', $product->slug)],
-        ['Checkout', null],
-    ]"
 >
     <x-dashboard.card class="w-full space-y-5">
         <div>

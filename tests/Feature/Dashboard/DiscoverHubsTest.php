@@ -22,7 +22,8 @@ class DiscoverHubsTest extends TestCase
             ->assertOk()
             ->assertSee('Services')
             ->assertSee('My Orders')
-            ->assertDontSee('Marketplace');
+            ->assertDontSee('Marketplace')
+            ->assertDontSee('Search services...');
     }
 
     public function test_legacy_discover_urls_redirect(): void

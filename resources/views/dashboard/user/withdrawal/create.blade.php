@@ -7,11 +7,6 @@
 <x-layout.page
     title="Withdraw to Bank"
     width="full"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['Withdraw', route('dashboard.withdrawal.index')],
-        ['Request', null],
-    ]"
 >
     <x-dashboard.card>
         <div class="mb-4 rounded-xl border border-border-subtle p-4 text-sm">

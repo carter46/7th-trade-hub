@@ -3,6 +3,9 @@
 return [
     'default_provider' => env('WALLET_PROVIDER', 'manual'),
 
+    // Hides and blocks the user withdrawal and bank account pages while false.
+    'withdrawals_enabled' => (bool) env('WALLET_WITHDRAWALS_ENABLED', false),
+
     /*
     |--------------------------------------------------------------------------
     | Allowed withdrawal banks (kept for historical bank records)

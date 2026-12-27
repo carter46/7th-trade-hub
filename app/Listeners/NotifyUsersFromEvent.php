@@ -77,7 +77,7 @@ class NotifyUsersFromEvent
                     'amount' => number_format($event->amount, 2),
                     'currency' => $event->currency,
                 ]),
-                actionUrl: Route::has('dashboard.withdrawal.index')
+                actionUrl: config('wallet.withdrawals_enabled') && Route::has('dashboard.withdrawal.index')
                     ? route('dashboard.withdrawal.index')
                     : (Route::has('dashboard.wallet') ? route('dashboard.wallet') : null),
                 meta: [
@@ -130,7 +130,7 @@ class NotifyUsersFromEvent
                 type: $type,
                 title: $title,
                 body: $body,
-                actionUrl: Route::has('dashboard.withdrawal.index')
+                actionUrl: config('wallet.withdrawals_enabled') && Route::has('dashboard.withdrawal.index')
                     ? route('dashboard.withdrawal.index')
                     : (Route::has('dashboard.wallet') ? route('dashboard.wallet') : null),
                 meta: ['withdrawal_id' => $event->withdrawalId],

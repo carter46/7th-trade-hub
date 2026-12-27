@@ -518,7 +518,7 @@ class KoraPayCheckoutTest extends TestCase
 
         $this->actingAs($user)
             ->get(route('dashboard.banks.replace'))
-            ->assertRedirect(route('dashboard.banks.index'));
+            ->assertRedirect(route('dashboard.wallet'));
 
         $this->actingAs($user)
             ->post(route('dashboard.banks.replace.confirm'), [
@@ -526,11 +526,11 @@ class KoraPayCheckoutTest extends TestCase
                 'bank_name' => 'GTBank',
                 'account_number' => '0123456789',
             ])
-            ->assertRedirect(route('dashboard.banks.index'));
+            ->assertRedirect(route('dashboard.wallet'));
 
         $this->actingAs($user)
             ->get(route('dashboard.withdrawal.create'))
-            ->assertRedirect(route('dashboard.withdrawal.index'));
+            ->assertRedirect(route('dashboard.wallet'));
     }
 
     public function test_monnify_routes_are_gone(): void

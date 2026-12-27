@@ -16,10 +16,10 @@
 <x-layout.page
     title="Notifications"
     width="full"
-    :breadcrumb="[
+    :breadcrumb="($layout ?? null) === 'layouts.dashboard-admin' ? [
         ['Dashboard', route('dashboard')],
         ['Notifications', null],
-    ]"
+    ] : []"
 >
     <x-slot:actions>
         <form method="POST" action="{{ route($notificationReadAll) }}" x-data="{ submitting: false }" @submit="submitting = true">

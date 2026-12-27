@@ -6,10 +6,6 @@
 <x-layout.page
     title="My Bank"
     width="full"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['My Bank', null],
-    ]"
 >
     <x-dashboard.card>
         @if ($bank)

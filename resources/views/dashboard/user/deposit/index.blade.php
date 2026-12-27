@@ -6,10 +6,6 @@
 <x-layout.page
     title="Deposit History"
     width="full"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['Deposit', null],
-    ]"
 >
     <x-slot:actions>
         <x-dashboard.button :href="route('dashboard.deposit.create-checkout')" icon="deposit">Fund wallet</x-dashboard.button>

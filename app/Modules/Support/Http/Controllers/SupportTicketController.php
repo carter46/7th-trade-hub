@@ -44,14 +44,14 @@ class SupportTicketController extends Controller
     public function create(): View
     {
         return view('dashboard.user.support.create', [
-            'categories' => SupportTicket::CATEGORIES,
+            'categories' => $this->categories(),
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'category' => ['required', 'in:'.implode(',', SupportTicket::CATEGORIES)],
+            'category' => ['required', 'in:'.implode(',', $this->categories())],
             'subject' => ['required', 'string', 'max:255'],
             'body' => ['required', 'string'],
             'attachments' => ['nullable', 'array', 'max:'.SupportAttachmentService::MAX_FILES],
@@ -147,5 +147,14 @@ class SupportTicketController extends Controller
                 'X-Content-Type-Options' => 'nosniff',
             ]
         );
+    }
+
+    private function categories(): array
+    {
+        if (config('wallet.withdrawals_enabled')) {
+            return SupportTicket::CATEGORIES;
+        }
+
+        return array_values(array_diff(SupportTicket::CATEGORIES, ['withdrawal']));
     }
 }

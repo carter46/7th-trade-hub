@@ -19,10 +19,6 @@
 <x-layout.page
     title="Support Center"
     width="full"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['Support', null],
-    ]"
 >
     <div class="space-y-6">
         <x-dashboard.card>

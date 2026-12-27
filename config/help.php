@@ -31,7 +31,7 @@ return [
             'key' => 'billing',
             'article' => 'billing-wallets-payments',
             'title' => 'Billing & Payments',
-            'description' => 'Fund your Naira wallet, pay at checkout, and withdraw to your bank.',
+            'description' => 'Fund your Naira wallet, pay at checkout, and track your payments.',
             'icon' => 'wallet',
             'cta' => 'Read guide',
             'tone' => 'success',

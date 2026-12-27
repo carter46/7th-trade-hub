@@ -10,11 +10,6 @@
 <x-layout.page
     :title="$registration->fqdn"
     width="default"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['My Tools', route('dashboard.my-tools.domains')],
-        [$registration->fqdn, null],
-    ]"
 >
     @if(session('status'))
         <x-dashboard.alert type="success">{{ session('status') }}</x-dashboard.alert>

@@ -12,11 +12,6 @@
 <x-layout.page
     title="Complete bank transfer"
     width="default"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['Service orders', route('dashboard.service-orders')],
-        [$order->reference, null],
-    ]"
 >
     <x-dashboard.card class="w-full">
         <div class="space-y-6">

@@ -12,10 +12,6 @@
 <x-layout.page
     title="My Tools"
     width="full"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['My Tools', null],
-    ]"
 >
     <x-dashboard.ajax-tabs variant="pills" :tabs="$tabs" :active="$activeTab" />
 

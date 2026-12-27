@@ -6,11 +6,6 @@
 <x-layout.page
     title="Fund wallet"
     width="full"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['Deposit', route('dashboard.deposit.index')],
-        ['Checkout', null],
-    ]"
 >
     @if (! $checkoutEnabled)
         <x-dashboard.alert type="warning" class="mb-4">

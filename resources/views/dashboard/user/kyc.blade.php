@@ -6,10 +6,6 @@
 <x-layout.page
     title="KYC Verification"
     width="full"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['KYC', null],
-    ]"
 >
     <x-dashboard.card>
         <p class="text-text-primary">Current level: <strong>{{ $kycLevel }}</strong></p>

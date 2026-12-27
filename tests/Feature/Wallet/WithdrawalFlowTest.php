@@ -38,7 +38,7 @@ class WithdrawalFlowTest extends TestCase
 
         $this->actingAs($user)
             ->get(route('dashboard.withdrawal.create'))
-            ->assertRedirect(route('dashboard.withdrawal.index'));
+            ->assertRedirect(route('dashboard.wallet'));
 
         $this->actingAs($user)
             ->post(route('dashboard.withdrawal.otp'), [

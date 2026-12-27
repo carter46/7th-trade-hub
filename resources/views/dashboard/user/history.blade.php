@@ -6,10 +6,6 @@
 <x-layout.page
     title="Transaction History"
     width="full"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['History', null],
-    ]"
 >
     <x-dashboard.table
         :empty="$transactions->isEmpty()"

@@ -6,11 +6,6 @@
 <x-layout.page
     title="Deposit"
     width="full"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['Deposit', route('dashboard.deposit.index')],
-        ['Receipt', null],
-    ]"
 >
     <p class="-mt-2 font-mono text-xs leading-relaxed text-text-muted break-all sm:text-sm">
         {{ $funding->reference }}

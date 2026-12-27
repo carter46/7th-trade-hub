@@ -69,6 +69,18 @@ class DashboardUserNavigationTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/<a[^>]*class="[^"]*dashboard-card/', $html);
     }
 
+    public function test_member_dashboard_pages_have_no_breadcrumbs(): void
+    {
+        $user = $this->member();
+
+        foreach (['dashboard', 'dashboard.services', 'dashboard.wallet', 'dashboard.service-orders', 'dashboard.notifications', 'dashboard.support.create'] as $route) {
+            $this->actingAs($user)
+                ->get(route($route))
+                ->assertOk()
+                ->assertDontSee('aria-label="Breadcrumb"', false);
+        }
+    }
+
     public function test_admin_dashboard_keeps_topbar_menu_button(): void
     {
         $admin = User::factory()->create(['email_verified_at' => now()]);
@@ -79,5 +91,10 @@ class DashboardUserNavigationTest extends TestCase
             ->assertOk()
             ->assertSee('aria-label="Open menu"', false)
             ->assertDontSee('data-dashboard-bottom-bar', false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.inbox'))
+            ->assertOk()
+            ->assertSee('aria-label="Breadcrumb"', false);
     }
 }

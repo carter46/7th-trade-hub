@@ -37,10 +37,19 @@ class WithdrawalConfirmationTest extends TestCase
 
         $this->actingAs($user)
             ->get(route('dashboard.withdrawal.create'))
-            ->assertRedirect(route('dashboard.withdrawal.index'));
+            ->assertRedirect(route('dashboard.wallet'));
+
+        foreach (['dashboard.withdrawal.index', 'dashboard.banks.index', 'dashboard.banks.replace'] as $route) {
+            $this->actingAs($user)
+                ->get(route($route))
+                ->assertRedirect(route('dashboard.wallet'));
+        }
 
         $this->actingAs($user)
-            ->get(route('dashboard.banks.replace'))
-            ->assertRedirect(route('dashboard.banks.index'));
+            ->get(route('dashboard.wallet'))
+            ->assertOk()
+            ->assertSee('Deposit Money')
+            ->assertDontSee('Withdraw to Bank')
+            ->assertDontSee('My Bank');
     }
 }

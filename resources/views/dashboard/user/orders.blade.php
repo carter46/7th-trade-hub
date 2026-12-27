@@ -5,20 +5,13 @@
 @section('content')
 @php
     $title = $title ?? 'Orders';
-    $breadcrumbParent = $breadcrumbParent ?? null;
     $emptyTitle = $emptyTitle ?? 'No orders yet';
     $emptyDescription = $emptyDescription ?? 'Your purchases will appear here.';
     $emptyAction = $emptyAction ?? ['href' => route('dashboard.services'), 'label' => 'Browse services'];
-    $crumbs = [['Dashboard', route('dashboard')]];
-    if ($breadcrumbParent) {
-        $crumbs[] = $breadcrumbParent;
-    }
-    $crumbs[] = [$title, null];
 @endphp
 <x-layout.page
     :title="$title"
     width="full"
-    :breadcrumb="$crumbs"
 >
     <x-dashboard.table
         :empty="$orders->isEmpty()"

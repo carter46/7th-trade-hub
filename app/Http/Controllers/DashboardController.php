@@ -83,7 +83,6 @@ class DashboardController extends Controller
             'orders' => $orders,
             'title' => 'My Orders',
             'subtitle' => 'Purchases from platform services.',
-            'breadcrumbParent' => ['Services', route('dashboard.services')],
             'emptyTitle' => 'No service orders yet',
             'emptyDescription' => 'When you buy a platform service, it will appear here.',
             'emptyAction' => ['href' => route('dashboard.services'), 'label' => 'Browse services'],

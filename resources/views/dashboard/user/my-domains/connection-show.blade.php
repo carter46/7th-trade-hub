@@ -11,11 +11,6 @@
 <x-layout.page
     :title="$connection->fqdn"
     width="default"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['My Tools', route('dashboard.my-tools.domains')],
-        [$connection->fqdn, null],
-    ]"
 >
     @if(session('status'))
         <x-dashboard.alert type="success">{{ session('status') }}</x-dashboard.alert>

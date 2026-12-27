@@ -6,11 +6,6 @@
 <x-layout.page
     title="New Support Ticket"
     width="full"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['Support', route('dashboard.support.index')],
-        ['New ticket', null],
-    ]"
 >
     <x-dashboard.card>
         <form method="POST" action="{{ route('dashboard.support.store') }}" enctype="multipart/form-data" class="w-full space-y-4" x-data="{ submitting: false }" @submit="submitting = true">

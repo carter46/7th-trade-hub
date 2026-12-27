@@ -6,11 +6,6 @@
 <x-layout.page
     title="Withdrawal"
     width="full"
-    :breadcrumb="[
-        ['Dashboard', route('dashboard')],
-        ['Withdraw', route('dashboard.withdrawal.index')],
-        ['Receipt', null],
-    ]"
 >
     <p class="-mt-2 font-mono text-xs leading-relaxed text-text-muted break-all sm:text-sm">
         {{ $withdrawal->reference }}
