@@ -49,29 +49,26 @@
 
                 <div class="hidden lg:flex items-center space-x-8 text-sm font-medium text-slate-300">
                     <a class="hover:text-accent transition-colors" href="{{ route('home') }}">Home</a>
-                    @php
-                        $headerServiceColumns = collect($headerServices ?? [])->chunk(max(1, (int) ceil(max(count($headerServices ?? []), 1) / 2)));
-                    @endphp
-                    <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false" @focusin="open = true" @focusout="if (!$el.contains($event.relatedTarget)) open = false">
+                    <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false" @focusin="open = true" @focusout="if (!$el.contains($event.relatedTarget)) open = false" @keydown.escape="open = false">
                         <a
-                            class="relative inline-flex items-center gap-1 rounded-full px-3 py-1.5 hover:text-white transition-colors"
+                            class="inline-flex items-center gap-1 py-1.5 hover:text-accent transition-colors"
+                            :class="open ? 'text-accent' : ''"
                             href="{{ route('services') }}"
                             :aria-expanded="open.toString()"
                             aria-haspopup="true"
                             aria-controls="marketing-services-menu"
                         >
-                            <span class="absolute inset-0 rounded-full bg-white/10 transition-opacity" :class="open ? 'opacity-100' : 'opacity-0'"></span>
-                            <span class="relative">Services</span>
-                            <x-ui.icon name="chevron-down" class="relative w-4 h-4 transition-transform duration-300" x-bind:class="open ? 'rotate-180' : ''" />
+                            <span>Services</span>
+                            <x-ui.icon name="chevron-down" class="w-4 h-4 transition-transform duration-300" x-bind:class="open ? 'rotate-180' : ''" />
                         </a>
                         <div
                             id="marketing-services-menu"
-                            class="absolute left-1/2 top-full z-50 w-[min(600px,calc(100vw-2rem))] -translate-x-1/2 pt-2"
+                            class="absolute left-1/2 top-full z-50 w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 pt-4"
                             x-show="open"
                             x-cloak
                         >
                             <div
-                                class="rounded-2xl border border-white/10 bg-[#0a0a0a] p-4 shadow-2xl"
+                                class="overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl shadow-slate-950/30"
                                 x-show="open"
                                 x-transition:enter="transition ease-out duration-300"
                                 x-transition:enter-start="opacity-0 -translate-y-2"
@@ -80,30 +77,33 @@
                                 x-transition:leave-start="opacity-100 translate-y-0"
                                 x-transition:leave-end="opacity-0 -translate-y-2"
                             >
-                                <p class="mb-4 text-sm font-medium text-white/50">Services</p>
-                                <div class="grid grid-cols-2 gap-9">
-                                    @foreach ($headerServiceColumns as $column)
-                                        <div>
-                                            <ul class="flex flex-col gap-6">
-                                                @foreach ($column as $service)
-                                                    <li>
-                                                        <a class="group flex items-start gap-3" href="{{ $service['href'] }}">
-                                                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/30 text-white transition-colors group-hover:border-white group-hover:bg-white group-hover:text-black">
-                                                                <x-ui.icon :name="$service['icon'] ?? 'grid'" class="w-5 h-5" />
-                                                            </span>
-                                                            <span class="min-w-0 leading-tight">
-                                                                <span class="block text-sm font-medium text-white">{{ $service['label'] }}</span>
-                                                                @if (! empty($service['description']))
-                                                                    <span class="mt-1 block text-xs text-white/50 transition-colors group-hover:text-white">{{ $service['description'] }}</span>
-                                                                @endif
-                                                            </span>
-                                                        </a>
-                                                    </li>
-                                                @endforeach
-                                            </ul>
-                                        </div>
-                                    @endforeach
+                                <div class="flex items-center justify-between gap-4 bg-gradient-primary px-5 py-3.5 text-white">
+                                    <div>
+                                        <p class="font-display text-sm font-semibold">Our services</p>
+                                        <p class="text-xs font-normal text-emerald-50/80">Everything you need in one place.</p>
+                                    </div>
+                                    <a href="{{ route('services') }}" class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary">
+                                        View all
+                                        <x-ui.icon name="arrow-right" class="w-3.5 h-3.5" />
+                                    </a>
                                 </div>
+                                <ul class="grid grid-cols-2 gap-2 p-3">
+                                    @foreach (($headerServices ?? []) as $service)
+                                        <li>
+                                            <a class="group flex h-full items-start gap-3 rounded-xl border border-transparent p-3 transition-colors hover:border-primary/15 hover:bg-primary/5 focus:outline-none focus-visible:border-primary/30 focus-visible:bg-primary/5" href="{{ $service['href'] }}">
+                                                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                                                    <x-ui.icon :name="$service['icon'] ?? 'grid'" class="w-5 h-5" />
+                                                </span>
+                                                <span class="min-w-0">
+                                                    <span class="block text-sm font-semibold text-slate-900 transition-colors group-hover:text-primary">{{ $service['label'] }}</span>
+                                                    @if (! empty($service['description']))
+                                                        <span class="mt-0.5 block text-xs font-normal leading-snug text-slate-500">{{ $service['description'] }}</span>
+                                                    @endif
+                                                </span>
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                </ul>
                             </div>
                         </div>
                     </div>
@@ -200,7 +200,7 @@
                         <div id="marketing-mobile-services" class="mt-1 ml-2 flex flex-col border-l border-white/10 pl-2" x-show="servicesOpen" x-cloak>
                             @foreach (($headerServices ?? []) as $service)
                                 <a class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-slate-300 hover:bg-primary/15 hover:text-accent transition-colors" href="{{ $service['href'] }}" @click="close()">
-                                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-white/20 text-slate-200">
+                                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary/30 text-emerald-300">
                                         <x-ui.icon :name="$service['icon'] ?? 'grid'" class="w-3.5 h-3.5" />
                                     </span>
                                     <span>{{ $service['label'] }}</span>
