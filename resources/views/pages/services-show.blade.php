@@ -65,13 +65,13 @@
         >
             {{-- Left: gallery --}}
             <div class="space-y-3">
-                <div class="rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
+                <div class="aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
                     <img
                         src="{{ $gallery[0]['src'] }}"
                         alt="{{ $gallery[0]['alt'] }}"
                         :src="images[active].src"
                         :alt="images[active].alt"
-                        class="block w-full h-auto max-h-[32rem] object-contain"
+                        class="block w-full h-full object-contain"
                     >
                 </div>
                 @if($gallery->count() > 1)
