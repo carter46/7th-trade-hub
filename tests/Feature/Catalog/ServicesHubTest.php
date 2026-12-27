@@ -49,25 +49,32 @@ class ServicesHubTest extends TestCase
         return $product;
     }
 
-    public function test_services_landing_shows_groups_not_product_grid(): void
+    public function test_services_landing_shows_products_grouped_by_service(): void
     {
         $this->seedEmailProduct();
 
-        $this->get(route('services'))
+        $response = $this->get(route('services'));
+        $html = $response->getContent();
+        $start = strpos($html, 'data-service-section="communication"');
+        $this->assertNotFalse($start);
+        $section = substr($html, $start, strpos($html, '</section>', $start) - $start);
+        $this->assertStringContainsString('data-service-product="business-email-demo"', $section);
+        $this->assertStringContainsString('/services/communication/business-email-demo', $section);
+
+        $response
             ->assertOk()
             ->assertSee('Website Services')
             ->assertSee('Communication')
             ->assertSee('Social Media')
             ->assertSee('Documents')
-            ->assertSee('Browse Categories')
+            ->assertSee('data-service-section="website-services"', false)
+            ->assertSee('data-service-section="social-media"', false)
+            ->assertSee('data-service-section="business-documents"', false)
+            ->assertDontSee('Browse Categories')
             ->assertSee('assets/images/services_1.jpg', false)
-            ->assertSee('assets/images/Communication_1.jpg', false)
-            ->assertSee('assets/images/Social_Media.jpg', false)
-            ->assertSee('assets/images/Website_Services.jpg', false)
-            ->assertSee('assets/images/Business_Documents.jpg', false)
             ->assertDontSee('Network Services')
             ->assertDontSee('Trust & Escrow')
-            ->assertDontSee('Business Email Demo')
+            ->assertSee('Business Email Demo')
             ->assertSee('Scripts, templates, and custom websites.')
             ->assertDontSee('Online banking, Consignment website, broker and more');
     }
@@ -123,10 +130,20 @@ class ServicesHubTest extends TestCase
     {
         $this->seedEmailProduct();
 
-        $this->get(route('services', ['q' => 'Business Email']))
+        $product = PlatformProduct::query()->where('slug', 'business-email-demo')->firstOrFail();
+
+        $response = $this->get(route('services', ['q' => 'Business Email']))
             ->assertOk()
             ->assertSee('Search results')
-            ->assertSee('Business Email Demo');
+            ->assertSee('Business Email Demo')
+            ->assertSee('id="services-suggestions"', false);
+
+        $this->assertArrayHasKey($product->id, $response->viewData('matchedIds'));
+        $this->assertContains('Business Email Demo', array_column($response->viewData('searchIndex'), 'title'));
+
+        $miss = $this->get(route('services', ['q' => 'zzzz-no-such-product']))->assertOk();
+        $this->assertSame([], $miss->viewData('matchedIds'));
+        $this->assertNotEmpty($miss->viewData('searchIndex'));
     }
 
     public function test_unknown_segment_returns_404(): void

@@ -42,32 +42,61 @@ class ServiceController extends Controller
 
     public function index(Request $request): View
     {
-        $q = $request->string('q')->toString();
-        $searchResults = null;
+        $q = is_string($request->query('q')) ? trim($request->query('q')) : '';
+        $terms = preg_split('/\s+/u', mb_strtolower($q), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
-        if ($q !== '') {
-            $types = $this->browse->allGroupTypeValues();
-            $searchResults = PlatformProduct::query()
-                ->visibleToPublic()
-                ->ofTypeMany($types)
-                ->with(['productType.serviceCategory', 'activeVariants'])
-                ->where(function ($inner) use ($q) {
-                    $inner->where('title', 'like', "%{$q}%")
-                        ->orWhere('short_description', 'like', "%{$q}%")
-                        ->orWhere('description', 'like', "%{$q}%");
-                })
-                ->orderByDesc('is_featured')
-                ->orderBy('sort_order')
-                ->orderBy('title')
-                ->paginate(12)
-                ->withQueryString();
-        }
+        $products = PlatformProduct::query()
+            ->visibleToPublic()
+            ->ofTypeMany($this->browse->allGroupTypeValues())
+            ->with(['productType.serviceCategory', 'activeVariants', 'heroMedia.variants'])
+            ->orderByDesc('is_featured')
+            ->orderBy('sort_order')
+            ->orderBy('title')
+            ->get()
+            ->groupBy(fn (PlatformProduct $product) => $product->productType?->serviceCategory?->slug
+                ?? $this->browse->groupForType((string) $product->typeSlug()));
 
-        $groups = $this->browse->groupCards($this->content);
+        $searchIndex = [];
+        $matchedIds = [];
+
+        $groups = $this->browse->groupCards($this->content)->map(function (array $group) use ($products, $terms, &$searchIndex, &$matchedIds) {
+            $label = (string) ($group['label'] ?? $group['slug']);
+            $group['products'] = $products->get($group['slug'], collect())->values();
+            $group['match_count'] = 0;
+
+            foreach ($group['products'] as $product) {
+                $haystack = mb_strtolower(implode(' ', array_filter([
+                    $product->title,
+                    $product->short_description,
+                    strip_tags((string) $product->description),
+                    $product->activeVariants->pluck('name')->implode(' '),
+                    $label,
+                ])));
+
+                if ($terms === [] || collect($terms)->every(fn (string $term) => str_contains($haystack, $term))) {
+                    $matchedIds[$product->id] = true;
+                    $group['match_count']++;
+                }
+
+                $searchIndex[] = [
+                    'id' => $product->id,
+                    'title' => $product->title,
+                    'service' => $label,
+                    'section' => $group['slug'],
+                    'url' => $this->browse->productUrl($product),
+                    'price' => '₦'.number_format($product->displayPrice(), 0),
+                    'image' => media_url($product->heroMedia, $product->hero_image, 'medium'),
+                    'search' => $haystack,
+                ];
+            }
+
+            return $group;
+        });
 
         return view('pages.services', [
             'groups' => $groups,
-            'searchResults' => $searchResults,
+            'searchIndex' => $searchIndex,
+            'matchedIds' => $matchedIds,
             'q' => $q,
         ]);
     }

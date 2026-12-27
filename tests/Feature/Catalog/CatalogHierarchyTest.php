@@ -102,9 +102,9 @@ class CatalogHierarchyTest extends TestCase
             ->assertSee('Communication')
             ->assertSee('Website Services')
             ->assertSee('Documents')
-            ->assertSee('Browse Categories')
+            ->assertSee('data-service-section="communication"', false)
             ->assertDontSee('Network Services')
-            ->assertDontSee('Business Email Demo');
+            ->assertSee('Business Email Demo');
     }
 
     public function test_group_page_lists_products(): void
