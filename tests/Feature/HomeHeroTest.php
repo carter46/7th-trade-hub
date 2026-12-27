@@ -75,10 +75,57 @@ class HomeHeroTest extends TestCase
             ->assertDontSee('Website Listings', false)
             ->assertDontSee('Buy or sell websites with escrow to protect both sides.', false);
 
+        $cards = substr_count($response->getContent(), 'data-home-service=');
+        $this->assertGreaterThan(0, $cards);
         $this->assertLessThanOrEqual(
             \App\Modules\Catalog\Services\CatalogBrowseService::HOME_ECOSYSTEM_LIMIT,
-            substr_count($response->getContent(), 'Learn More')
+            $cards
         );
+        $response->assertDontSee('Learn More')
+            ->assertDontSee('What we do')
+            ->assertDontSee('View all')
+            ->assertDontSee('Browse, order and pay securely in one place.')
+            ->assertSee('Explore our services')
+            ->assertSee('home-hero-actions', false);
+    }
+
+    public function test_home_service_cards_rotate_product_images_from_their_own_service(): void
+    {
+        \Illuminate\Support\Facades\Artisan::call('catalog:backfill-hierarchy');
+        $this->seed(\Database\Seeders\PlatformCatalogSeeder::class);
+        \Illuminate\Support\Facades\Artisan::call('catalog:backfill-hierarchy');
+
+        $products = \App\Models\PlatformProduct::query()
+            ->visibleToPublic()
+            ->with('productType.serviceCategory')
+            ->get()
+            ->groupBy(fn ($product) => $product->productType->serviceCategory->slug);
+
+        $website = $products->get('website-services', collect())->take(2)->values();
+        $communication = $products->get('communication', collect())->first();
+        $this->assertCount(2, $website);
+        $this->assertNotNull($communication);
+
+        \App\Models\PlatformProduct::query()->update(['hero_image' => null, 'hero_media_id' => null]);
+        \App\Models\PlatformProductImage::query()->delete();
+
+        $website[0]->forceFill(['hero_image' => 'https://cdn.test/website-a.jpg'])->save();
+        $website[1]->forceFill(['hero_image' => 'https://cdn.test/website-b.jpg'])->save();
+        $communication->forceFill(['hero_image' => 'https://cdn.test/communication.jpg'])->save();
+
+        $imageFor = function (string $slug): string {
+            $items = collect($this->get(route('home'))->assertOk()->viewData('ecosystemItems'));
+
+            return $items->firstWhere('slug', $slug)['image'];
+        };
+
+        $first = $imageFor('website-services');
+        $second = $imageFor('website-services');
+
+        $this->assertContains($first, ['https://cdn.test/website-a.jpg', 'https://cdn.test/website-b.jpg']);
+        $this->assertContains($second, ['https://cdn.test/website-a.jpg', 'https://cdn.test/website-b.jpg']);
+        $this->assertNotSame($first, $second);
+        $this->assertSame('https://cdn.test/communication.jpg', $imageFor('communication'));
     }
 
     public function test_home_ecosystem_catalog_services_follow_admin_sort_order(): void

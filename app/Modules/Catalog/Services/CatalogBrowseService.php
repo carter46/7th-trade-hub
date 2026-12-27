@@ -375,24 +375,113 @@ class CatalogBrowseService
     }
 
     /**
-     * Home page "What we do" cards: active catalog services.
+     * Home page "Explore our services" cards: active catalog services,
+     * each showing an image from one of its own products.
      *
-     * @return list<array{icon: string, title: string, body: string, href: string}>
+     * @return list<array{slug: string, title: string, body: string, href: string, image: ?string, image_alt: string}>
      */
     public function homeEcosystemItems(CatalogContentResolver $content): array
     {
         $items = [];
+        $productImages = $this->homeProductImagesByGroup();
 
-        foreach ($this->groupCards($content) as $card) {
+        foreach ($this->groupCards($content)->take(self::HOME_ECOSYSTEM_LIMIT) as $card) {
+            $slug = (string) $card['slug'];
+            $title = (string) ($card['label'] ?? $slug);
+            $productImage = $this->pickHomeProductImage($slug, $productImages[$slug] ?? []);
+
             $items[] = [
-                'icon' => $card['icon'] ?? 'grid',
-                'title' => $card['label'] ?? $card['slug'],
+                'slug' => $slug,
+                'title' => $title,
                 'body' => $card['short_description'] ?? '',
                 'href' => $card['href'],
+                'image' => $productImage['src'] ?? ($card['card_image'] ?? $card['banner_image'] ?? null),
+                'image_alt' => $productImage['alt'] ?? $title,
             ];
         }
 
-        return array_slice($items, 0, self::HOME_ECOSYSTEM_LIMIT);
+        return $items;
+    }
+
+    /**
+     * @return array<string, array<int, array{src: string, alt: string}>>
+     */
+    private function homeProductImagesByGroup(): array
+    {
+        $usesDb = $this->usesDbHierarchy();
+        $configGroups = [];
+        if (! $usesDb) {
+            foreach (config('catalog.groups', []) as $groupSlug => $group) {
+                foreach ($group['types'] ?? [] as $type) {
+                    $configGroups[$type] ??= $groupSlug;
+                }
+            }
+        }
+
+        $products = PlatformProduct::query()
+            ->visibleToPublic()
+            ->where(function ($query) {
+                $query->whereNotNull('hero_media_id')
+                    ->orWhere(fn ($inner) => $inner->whereNotNull('hero_image')->where('hero_image', '!=', ''))
+                    ->orWhereHas('images');
+            })
+            ->with(['productType.serviceCategory', 'heroMedia.variants', 'images.media.variants'])
+            ->get(['id', 'title', 'product_type', 'product_type_id', 'hero_image', 'hero_media_id']);
+
+        $images = [];
+
+        foreach ($products as $product) {
+            $groupSlug = $usesDb
+                ? $product->productType?->serviceCategory?->slug
+                : ($configGroups[(string) $product->typeSlug()] ?? null);
+
+            if (! $groupSlug) {
+                continue;
+            }
+
+            $src = media_url($product->heroMedia, $product->hero_image, 'medium');
+
+            if (! $src) {
+                foreach ($product->images as $image) {
+                    $src = media_url($image->media, $image->path, 'medium');
+                    if ($src) {
+                        break;
+                    }
+                }
+            }
+
+            if ($src) {
+                $images[$groupSlug][$product->id] = ['src' => $src, 'alt' => (string) $product->title];
+            }
+        }
+
+        return $images;
+    }
+
+    /**
+     * Choose a random product image, skipping the one shown on the previous load.
+     *
+     * @param  array<int, array{src: string, alt: string}>  $candidates
+     * @return array{src: string, alt: string}|null
+     */
+    private function pickHomeProductImage(string $groupSlug, array $candidates): ?array
+    {
+        if ($candidates === []) {
+            return null;
+        }
+
+        $session = request()->hasSession() ? request()->session() : null;
+        $key = 'home_service_images.'.$groupSlug;
+        $previous = $session?->get($key);
+
+        if ($previous !== null && count($candidates) > 1) {
+            unset($candidates[$previous]);
+        }
+
+        $id = array_rand($candidates);
+        $session?->put($key, $id);
+
+        return $candidates[$id];
     }
 
     /**

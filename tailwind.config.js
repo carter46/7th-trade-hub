@@ -31,6 +31,7 @@ export default {
             colors: {
                 primary: '#0B6A39',
                 accent: '#16A34A',
+                navy: '#14284B',
                 success: '#16A34A',
                 warning: '#F59E0B',
                 danger: '#EF4444',
@@ -62,6 +63,7 @@ export default {
             },
             backgroundImage: {
                 'gradient-primary': 'linear-gradient(135deg, #0B6A39 0%, #053b1f 100%)',
+                'gradient-navy': 'linear-gradient(135deg, #1B3561 0%, #0C1A33 100%)',
                 'gradient-soft': 'var(--th-gradient-soft)',
             },
             boxShadow: {

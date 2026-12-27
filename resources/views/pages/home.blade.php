@@ -46,8 +46,7 @@
     @endphp
 
     <section
-        class="relative isolate overflow-hidden flex items-center pt-24 pb-12 sm:pt-32 sm:pb-24 lg:pt-36 lg:pb-36"
-        style="min-height: calc(100dvh - 5rem);"
+        class="home-hero relative isolate overflow-hidden flex items-center"
         x-data="{
             current: 0,
             timer: null,
@@ -77,23 +76,32 @@
         {{-- Dark wash over photo — keep texture visible, not blank --}}
         <div
             class="pointer-events-none absolute inset-0 z-[1]"
-            style="background: linear-gradient(180deg, rgba(15, 23, 42, 0.78) 0%, rgba(15, 23, 42, 0.72) 50%, rgba(15, 23, 42, 0.82) 100%);"
+            style="background: linear-gradient(90deg, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0.74) 55%, rgba(15, 23, 42, 0.55) 100%);"
             aria-hidden="true"
         ></div>
         <div class="pointer-events-none absolute top-0 right-0 z-[1] w-[600px] h-[600px] bg-primary/15 blur-[140px] rounded-full" aria-hidden="true"></div>
         <div class="pointer-events-none absolute bottom-0 left-0 z-[1] w-[500px] h-[500px] bg-accent/10 blur-[120px] rounded-full" aria-hidden="true"></div>
         <div class="relative z-10 w-full max-w-marketing mx-auto px-5 sm:px-6">
-            <div class="mx-auto max-w-3xl text-center">
-                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold mb-5 sm:mb-7 tracking-tight text-white leading-[1.15] font-display">
+            <div class="max-w-2xl text-left">
+                <h1 class="home-hero-title font-extrabold tracking-tight text-white font-display">
                     {{ $siteHeading ?? \App\Services\Branding\SiteBrandingRepository::DEFAULT_HEADING }}
                 </h1>
-                <p class="mx-auto max-w-xl text-slate-400 text-sm sm:text-base lg:text-lg mb-8 sm:mb-10 leading-relaxed">
-                    A digital commerce platform for digital services, website solutions, templates and other digital products. Browse, order and pay securely in one place.
+                <p class="home-hero-copy max-w-xl text-slate-300 leading-relaxed">
+                    A digital commerce platform for digital services, website solutions, templates and other digital products.
                 </p>
-                <div class="mx-auto grid max-w-[14rem] grid-cols-1 gap-3">
-                    <a class="px-3 py-3 text-center text-sm sm:text-base bg-primary hover:bg-accent text-white font-bold rounded-xl shadow-xl transition-all hover:scale-[1.02] animate-glow" href="{{ route('services') }}">
+                <div class="home-hero-actions grid w-full max-w-sm grid-cols-2 gap-3">
+                    <a class="px-3 text-center text-sm sm:text-base bg-primary hover:bg-accent text-white font-bold rounded-xl shadow-xl transition-all hover:scale-[1.02] animate-glow" href="{{ route('services') }}">
                         Get Started
                     </a>
+                    @auth
+                        <a class="px-3 text-center text-sm sm:text-base bg-white hover:bg-slate-200 text-dark font-bold rounded-xl shadow-xl transition-all hover:scale-[1.02]" href="{{ route('dashboard') }}">
+                            Dashboard
+                        </a>
+                    @else
+                        <a class="px-3 text-center text-sm sm:text-base bg-white hover:bg-slate-200 text-dark font-bold rounded-xl shadow-xl transition-all hover:scale-[1.02]" href="{{ route('login') }}">
+                            Login
+                        </a>
+                    @endauth
                 </div>
             </div>
         </div>
@@ -102,27 +110,34 @@
     <section class="py-16 sm:py-20 lg:py-24 bg-slate-900/30">
         <div class="max-w-marketing mx-auto px-5 sm:px-6">
             <div class="text-center mb-10 sm:mb-14">
-                <h2 class="text-3xl sm:text-4xl font-bold mb-3 font-display">What we do</h2>
-                <p class="text-slate-400 text-base sm:text-lg max-w-3xl mx-auto leading-relaxed">
-                    {{ $brandName }} is a digital commerce platform offering digital services, website solutions, templates, and other digital products to customers online.
-                </p>
-                <p class="mt-8 text-sm font-bold uppercase tracking-widest text-accent">Explore our services</p>
+                <h2 class="text-3xl sm:text-4xl font-bold font-display text-white">Explore our services</h2>
             </div>
 
             <div x-data="ecosystemSlider" class="relative">
                 <div
                     x-ref="track"
-                    class="flex gap-4 overflow-x-auto scrollbar-hide overscroll-x-contain cursor-grab active:cursor-grabbing md:cursor-default md:grid md:grid-cols-3 lg:grid-cols-4 md:gap-5 md:overflow-visible"
+                    class="flex gap-4 overflow-x-auto scrollbar-hide overscroll-x-contain cursor-grab active:cursor-grabbing md:cursor-default md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-5 md:overflow-visible"
                 >
                     @foreach ($ecosystemItems as $item)
-                        <div class="glassmorphism w-[calc(50%-0.5rem)] shrink-0 p-5 sm:p-6 rounded-2xl hover:border-accent/40 transition-all group flex flex-col md:w-auto md:shrink md:min-w-0">
-                            <div class="w-12 h-12 mb-4 bg-accent/10 rounded-2xl flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-white transition-all">
-                                <x-ui.icon :name="$item['icon']" class="w-6 h-6" />
+                        <div class="glassmorphism w-[80%] sm:w-[calc(50%-0.5rem)] shrink-0 p-4 rounded-2xl hover:border-accent/40 transition-all group flex flex-col text-left md:w-auto md:shrink md:min-w-0" data-home-service="{{ $item['slug'] ?? '' }}">
+                            <h3 class="text-base sm:text-lg font-bold mb-3">{{ $item['title'] }}</h3>
+                            <div class="relative mb-3 aspect-video w-full overflow-hidden rounded-xl bg-slate-800">
+                                @if (! empty($item['image']))
+                                    <img
+                                        src="{{ $item['image'] }}"
+                                        alt="{{ $item['image_alt'] ?? $item['title'] }}"
+                                        class="block h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                                        loading="lazy"
+                                        decoding="async"
+                                        draggable="false"
+                                    >
+                                @else
+                                    <div class="absolute inset-0 bg-gradient-to-br from-slate-700 to-slate-900" aria-hidden="true"></div>
+                                @endif
                             </div>
-                            <h3 class="text-base sm:text-lg font-bold mb-2">{{ $item['title'] }}</h3>
-                            <p class="text-slate-400 text-sm leading-relaxed mb-5 flex-1">{{ $item['body'] }}</p>
-                            <a class="text-accent font-bold text-sm flex items-center gap-2 group/link mt-auto" href="{{ $item['href'] }}">
-                                Learn More <x-ui.icon name="arrow-right" class="w-4 h-4 group-hover/link:translate-x-1 transition-transform" />
+                            <p class="text-slate-400 text-sm leading-relaxed mb-4 flex-1">{{ $item['body'] }}</p>
+                            <a class="self-start text-accent font-bold text-sm inline-flex items-center gap-2 group/link mt-auto" href="{{ $item['href'] }}" aria-label="View {{ $item['title'] }}">
+                                View <x-ui.icon name="arrow-right" class="w-4 h-4 group-hover/link:translate-x-1 transition-transform" />
                             </a>
                         </div>
                     @endforeach
@@ -140,16 +155,6 @@
                         ></button>
                     </template>
                 </div>
-            </div>
-
-            <div class="mt-10 sm:mt-12 flex justify-center">
-                <a
-                    href="{{ route('services') }}"
-                    class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-accent text-white text-sm font-bold transition-colors shadow-lg"
-                >
-                    View all
-                    <x-ui.icon name="arrow-right" class="w-4 h-4" />
-                </a>
             </div>
         </div>
     </section>

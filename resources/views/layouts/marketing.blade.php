@@ -77,25 +77,19 @@
                                 x-transition:leave-start="opacity-100 translate-y-0"
                                 x-transition:leave-end="opacity-0 -translate-y-2"
                             >
-                                <div class="flex items-center justify-between gap-4 bg-gradient-primary px-5 py-3.5 text-white">
-                                    <div>
-                                        <p class="font-display text-sm font-semibold">Our services</p>
-                                        <p class="text-xs font-normal text-emerald-50/80">Everything you need in one place.</p>
-                                    </div>
-                                    <a href="{{ route('services') }}" class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary">
-                                        View all
-                                        <x-ui.icon name="arrow-right" class="w-3.5 h-3.5" />
-                                    </a>
+                                <div class="bg-gradient-navy px-5 py-3.5 text-white">
+                                    <p class="font-display text-sm font-semibold">Our services</p>
+                                    <p class="text-xs font-normal text-slate-200/80">Everything you need in one place.</p>
                                 </div>
                                 <ul class="grid grid-cols-2 gap-2 p-3">
                                     @foreach (($headerServices ?? []) as $service)
                                         <li>
-                                            <a class="group flex h-full items-start gap-3 rounded-xl border border-transparent p-3 transition-colors hover:border-primary/15 hover:bg-primary/5 focus:outline-none focus-visible:border-primary/30 focus-visible:bg-primary/5" href="{{ $service['href'] }}">
-                                                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                                            <a class="group flex h-full items-start gap-3 rounded-xl border border-transparent p-3 transition-colors hover:border-navy/15 hover:bg-navy/5 focus:outline-none focus-visible:border-navy/30 focus-visible:bg-navy/5" href="{{ $service['href'] }}">
+                                                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-navy/10 text-navy transition-colors group-hover:bg-navy group-hover:text-white">
                                                     <x-ui.icon :name="$service['icon'] ?? 'grid'" class="w-5 h-5" />
                                                 </span>
                                                 <span class="min-w-0">
-                                                    <span class="block text-sm font-semibold text-slate-900 transition-colors group-hover:text-primary">{{ $service['label'] }}</span>
+                                                    <span class="block text-sm font-semibold text-slate-900 transition-colors group-hover:text-navy">{{ $service['label'] }}</span>
                                                     @if (! empty($service['description']))
                                                         <span class="mt-0.5 block text-xs font-normal leading-snug text-slate-500">{{ $service['description'] }}</span>
                                                     @endif
@@ -200,7 +194,7 @@
                         <div id="marketing-mobile-services" class="mt-1 ml-2 flex flex-col border-l border-white/10 pl-2" x-show="servicesOpen" x-cloak>
                             @foreach (($headerServices ?? []) as $service)
                                 <a class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-slate-300 hover:bg-primary/15 hover:text-accent transition-colors" href="{{ $service['href'] }}" @click="close()">
-                                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary/30 text-emerald-300">
+                                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-navy text-blue-100 ring-1 ring-white/10">
                                         <x-ui.icon :name="$service['icon'] ?? 'grid'" class="w-3.5 h-3.5" />
                                     </span>
                                     <span>{{ $service['label'] }}</span>

@@ -844,7 +844,8 @@ document.addEventListener('alpine:init', () => {
                 return;
             }
             const cards = track.querySelectorAll(':scope > div').length;
-            const visible = 2;
+            const step = this.stepWidth();
+            const visible = step > 0 ? Math.max(1, Math.round(track.clientWidth / step)) : 1;
             this.dotCount = Math.max(1, cards - visible + 1);
             this.onScroll();
         },
