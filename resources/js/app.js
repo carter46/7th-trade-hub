@@ -6,6 +6,7 @@ import { registerPullToRefresh } from './dashboard-pull-refresh';
 import { mountCommandCharts, bindCommandRange } from './command-charts';
 import { initGoogleIdentity } from './google-identity';
 import { initDashboardPageLoader } from './dashboard-page-loader';
+import { initDashboardUserNav } from './dashboard-user-nav';
 import { assignAlpineHelpers, createDomainSearchHelpers, extractQuoteError } from './domain-search-shared';
 import { createCheckoutValidationHelpers } from './checkout-validation';
 import { registerAdminConnectionTest } from './admin-connection-test';
@@ -28,6 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
     mountCommandCharts(document);
     initGoogleIdentity();
     initDashboardPageLoader();
+    initDashboardUserNav();
 });
 
 document.addEventListener('alpine:init', () => {

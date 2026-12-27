@@ -9,4 +9,5 @@
     'imageSrc' => $heroUrl,
     'ctaLabel' => 'View',
     'price' => $product->displayPrice(),
+    'compact' => $compact ?? false,
 ])

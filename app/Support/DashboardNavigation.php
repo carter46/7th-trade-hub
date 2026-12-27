@@ -162,6 +162,61 @@ class DashboardNavigation
     }
 
     /**
+     * Fallback parent for a member dashboard sub page, or null on a sidebar destination.
+     */
+    public static function backUrl(?User $user = null): ?string
+    {
+        $route = request()->route();
+        $routeName = $route?->getName();
+
+        if (! is_string($routeName) || $routeName === '') {
+            return null;
+        }
+
+        // Account tabs swap in place, so they all count as the Settings destination.
+        if (Str::is('dashboard.account.*', $routeName)) {
+            return null;
+        }
+
+        $items = [];
+        foreach (self::for('user', $user) as $entry) {
+            if (($entry['type'] ?? 'link') === 'group') {
+                array_push($items, ...$entry['children']);
+            } else {
+                $items[] = $entry;
+            }
+        }
+
+        foreach ($items as $item) {
+            if (($item['route'] ?? null) === $routeName) {
+                return null;
+            }
+        }
+
+        $parent = match ($routeName) {
+            'dashboard.services.checkout' => route('dashboard.services.product', $route->parameter('slug')),
+            'dashboard.deposit.create-checkout', 'dashboard.deposit.show' => route('dashboard.deposit.index'),
+            'dashboard.withdrawal.show' => route('dashboard.withdrawal.index'),
+            'dashboard.banks.index', 'dashboard.banks.replace' => route('dashboard.wallet'),
+            'dashboard.orders.manual-payment' => route('dashboard.service-orders'),
+            'dashboard.my-domains.show', 'dashboard.my-domains.connections.show' => route('dashboard.my-tools.domains'),
+            default => null,
+        };
+
+        if ($parent !== null) {
+            return $parent;
+        }
+
+        foreach ($items as $item) {
+            if (self::isActive($item, $routeName) && Route::has((string) ($item['route'] ?? ''))) {
+                return route($item['route']);
+            }
+        }
+
+        return route('dashboard');
+    }
+
+    /**
      * @return array{id: string, label: string, group: string|null, url: string, icon: string|null, keywords: list<string>}|null
      */
     private static function destinationFromItem(array $item, ?string $groupLabel): ?array

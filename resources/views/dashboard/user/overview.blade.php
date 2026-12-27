@@ -17,24 +17,27 @@
             :value="'₦' . number_format($balanceNgn ?? 0, 2)"
             :hint="'Locked: ₦' . number_format($lockedNgn ?? 0, 2)"
             icon="wallet"
-            :href="route('dashboard.wallet')"
-        />
+        >
+            <x-dashboard.button :href="route('dashboard.wallet')" variant="secondary" size="sm" class="mt-4">View wallet</x-dashboard.button>
+        </x-dashboard.stats-card>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <x-dashboard.stats-card
                 label="My Tools"
                 :value="(string) ($myToolsCount ?? 0)"
                 hint="Websites & domains"
                 icon="listings"
-                :href="route('dashboard.my-tools')"
-            />
+            >
+                <x-dashboard.button :href="route('dashboard.my-tools')" variant="secondary" size="sm" class="mt-4">View tools</x-dashboard.button>
+            </x-dashboard.stats-card>
             <x-dashboard.stats-card
                 label="Active Orders"
                 :value="(string) ($activeOrdersCount ?? 0)"
                 :hint="$ordersAwaitingLabel ?? 'All caught up'"
                 icon="shopping-bag"
-                :href="route('dashboard.service-orders')"
-            />
+            >
+                <x-dashboard.button :href="route('dashboard.service-orders')" variant="secondary" size="sm" class="mt-4">View orders</x-dashboard.button>
+            </x-dashboard.stats-card>
         </div>
     </div>
 
@@ -57,7 +60,7 @@
         @else
             <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
                 @foreach($featuredServices as $product)
-                    @include('dashboard.user.partials.service-product-card', ['product' => $product])
+                    @include('dashboard.user.partials.service-product-card', ['product' => $product, 'compact' => true])
                 @endforeach
             </div>
         @endif

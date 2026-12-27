@@ -7,6 +7,7 @@
     $ctaLabel = $ctaLabel ?? 'Browse';
     $meta = $meta ?? null;
     $price = $price ?? null;
+    $compact = $compact ?? false;
 @endphp
 <x-dashboard.card :padding="false" class="flex h-full flex-col overflow-hidden">
     <div class="p-3">
@@ -22,6 +23,14 @@
             @endif
         </a>
     </div>
+    @if ($compact)
+    <div class="flex flex-1 flex-col gap-1 px-3 pb-3">
+        <a href="{{ $href }}" class="text-sm font-semibold leading-snug text-text-primary line-clamp-2 hover:text-primary">{{ $label }}</a>
+        @if ($price !== null)
+            <span class="mt-auto pt-1 text-sm font-semibold text-primary">From ₦{{ number_format((float) $price, 0) }}</span>
+        @endif
+    </div>
+    @else
     <div class="flex flex-1 flex-col space-y-2 px-4 pb-4">
         <a href="{{ $href }}" class="font-semibold text-text-primary line-clamp-2 hover:text-primary">{{ $label }}</a>
         @if(filled($description))
@@ -41,4 +50,5 @@
             @endif
         </div>
     </div>
+    @endif
 </x-dashboard.card>

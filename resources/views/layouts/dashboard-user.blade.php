@@ -18,17 +18,28 @@
             ])
         @endif
 
-        <x-dashboard.topbar context="Dashboard" :home-route="route('dashboard')" />
+        <x-dashboard.topbar context="Dashboard" :home-route="route('dashboard')" :mobile-menu-button="false" :mobile-title="html_entity_decode(trim($__env->yieldContent('title')), ENT_QUOTES)" />
 
         <div class="relative flex min-h-0 flex-1">
             @include('partials.dashboard.shell-mobile-overlay')
             @include('partials.sidebar-user')
 
             <x-dashboard.scroll-main>
+                @php
+                    $dashboardBackUrl = trim($__env->yieldContent('back')) ?: \App\Support\DashboardNavigation::backUrl(auth()->user());
+                @endphp
+                @if ($dashboardBackUrl)
+                    <a href="{{ $dashboardBackUrl }}" class="dashboard-back focus-ring" data-dashboard-back>
+                        <x-ui.icon name="arrow-left" class="h-4 w-4" />
+                        Back
+                    </a>
+                @endif
                 @yield('content')
             </x-dashboard.scroll-main>
         </div>
     </div>
+
+    @include('partials.dashboard.bottom-bar')
 
     <x-dashboard.command-palette role="user" />
     <x-ui.toast />

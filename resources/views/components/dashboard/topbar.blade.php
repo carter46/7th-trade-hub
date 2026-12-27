@@ -2,6 +2,8 @@
     'context' => 'Dashboard',
     'homeRoute' => null,
     'destinations' => [],
+    'mobileMenuButton' => true,
+    'mobileTitle' => null,
 ])
 
 @php
@@ -16,18 +18,20 @@
     {{-- Mobile topbar --}}
     <div class="flex h-full items-center justify-between gap-2 px-4 lg:hidden">
         <div class="flex min-w-0 items-center gap-2">
-            <button
-                type="button"
-                class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary focus-ring"
-                aria-label="Open menu"
-                aria-controls="sidebar"
-                @click="toggle()"
-                :aria-expanded="open.toString()"
-            >
-                <x-ui.icon name="menu" class="w-6 h-6" />
-            </button>
+            @if ($mobileMenuButton)
+                <button
+                    type="button"
+                    class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary focus-ring"
+                    aria-label="Open menu"
+                    aria-controls="sidebar"
+                    @click="toggle()"
+                    :aria-expanded="open.toString()"
+                >
+                    <x-ui.icon name="menu" class="w-6 h-6" />
+                </button>
+            @endif
             <div class="min-w-0">
-                <p class="truncate text-sm font-semibold text-text-primary">{{ $context }}</p>
+                <p class="truncate {{ $mobileMenuButton ? 'text-sm' : 'text-base' }} font-semibold text-text-primary">{{ $mobileTitle ?: $context }}</p>
             </div>
         </div>
         <div class="flex items-center gap-1">
